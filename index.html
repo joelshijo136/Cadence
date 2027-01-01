@@ -1263,9 +1263,8 @@
       appId: "1:985532119695:web:31eac328c76e9b4f9c4efa"
     };
 
-    const STORAGE_KEY = "cadence_v2_data";
+    const STORAGE_KEY = "cadence_v3_data";
     const THEME_KEY = "cadence_v2_theme";
-    const LEGACY_KEY = "cadence_v1_data";
     const FIREBASE_SDK_VER = "10.12.2";
 
     // Monthly Level Color Progression (Jan -> Dec: cool lavender shifting warmer toward Dec / month-end)
@@ -1539,7 +1538,7 @@
     /* -------------------- Persistence -------------------- */
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.goals) && typeof parsed.logs === "object") {
@@ -3282,12 +3281,37 @@
         }, "Load demo");
       });
       document.getElementById("btn-clear-all").addEventListener("click", () => {
-        openConfirm("Clear all data?", "This removes all goals and completion history from this browser.", () => {
-          state = { goals: [], logs: {} };
-          saveLocal();
-          renderAll();
-          showToast("All local data cleared");
-        }, "Clear all");
+        openConfirm(
+          "Clear all data?",
+          fb.user
+            ? "This removes all goals and completion history from both this browser AND your Firebase cloud account."
+            : "This removes all goals and completion history from this browser.",
+          async () => {
+            state = { goals: [], logs: {} };
+            try {
+              localStorage.removeItem("cadence_v1_data");
+              localStorage.removeItem("cadence_v2_data");
+              localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+            saveLocal();
+            if (fb.user && fb.db && fb.mods) {
+              try {
+                const { collection, getDocs, writeBatch } = fb.mods;
+                const batch = writeBatch(fb.db);
+                const gSnap = await getDocs(collection(fb.db, "users", fb.user.uid, "goals"));
+                gSnap.forEach(d => batch.delete(d.ref));
+                const lSnap = await getDocs(collection(fb.db, "users", fb.user.uid, "logs"));
+                lSnap.forEach(d => batch.delete(d.ref));
+                await batch.commit();
+              } catch (e) {
+                showToast("Cleared local data (cloud clear failed)");
+              }
+            }
+            renderAll();
+            showToast("All data cleared");
+          },
+          "Clear all"
+        );
       });
 
       // Confirm modal
@@ -3309,6 +3333,10 @@
     /* -------------------- Init -------------------- */
     function init() {
       loadThemePrefs();
+      try {
+        localStorage.removeItem("cadence_v1_data");
+        localStorage.removeItem("cadence_v2_data");
+      } catch (e) {}
       const saved = loadLocal();
       if (saved && !saved.isDemo) {
         state = { goals: saved.goals || [], logs: saved.logs || {} };
