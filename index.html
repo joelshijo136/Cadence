@@ -1,0 +1,3328 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cadence — Daily Goal Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0812;
+      --bg-elev: #120e1d;
+      --card: #171224;
+      --card-hover: #1e1730;
+      --border: rgba(192, 132, 252, 0.14);
+      --border-strong: rgba(192, 132, 252, 0.34);
+      --accent: #a855f7;
+      --accent-bright: #c084fc;
+      --accent-pink: #e879f9;
+      --level-start: #a78bfa;
+      --level-end: #818cf8;
+      --level-glow: rgba(167, 139, 250, 0.42);
+      --text: #f5f3ff;
+      --muted: #9e93b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% -5%, rgba(168, 85, 247, 0.15), transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(232, 121, 249, 0.09), transparent 36%),
+        radial-gradient(circle at 50% 100%, rgba(124, 58, 237, 0.10), transparent 45%);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(25, 19, 39, 0.94) 0%, rgba(19, 14, 30, 0.96) 100%);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .card-soft {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(192, 132, 252, 0.10);
+      border-radius: 1rem;
+    }
+
+    .level-gradient {
+      background: linear-gradient(135deg, var(--level-start) 0%, var(--level-end) 100%);
+    }
+
+    .level-bar {
+      background: linear-gradient(90deg, var(--level-start) 0%, var(--level-end) 100%);
+      box-shadow: 0 0 14px var(--level-glow);
+    }
+
+    .level-pill {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--level-start) 24%, transparent), color-mix(in srgb, var(--level-end) 20%, transparent));
+      border: 1px solid color-mix(in srgb, var(--level-end) 50%, transparent);
+      color: #ffffff;
+      box-shadow: 0 0 16px color-mix(in srgb, var(--level-glow) 65%, transparent);
+    }
+
+    .purple-glow {
+      box-shadow: 0 0 24px var(--level-glow);
+    }
+
+    .purple-btn {
+      background: linear-gradient(135deg, var(--level-start) 0%, var(--level-end) 100%);
+      color: #0e0817;
+      font-weight: 600;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .purple-btn:hover {
+      box-shadow: 0 0 20px var(--level-glow);
+      transform: translateY(-1px);
+    }
+    .purple-btn:active { transform: translateY(0); }
+
+    .ghost-btn {
+      background: rgba(192, 132, 252, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .ghost-btn:hover {
+      background: rgba(192, 132, 252, 0.16);
+      border-color: var(--border-strong);
+    }
+    .ghost-btn.active-chip {
+      background: color-mix(in srgb, var(--level-start) 28%, transparent);
+      border-color: color-mix(in srgb, var(--level-end) 60%, transparent);
+      color: #ffffff;
+    }
+
+    .nav-btn {
+      color: var(--muted);
+      transition: all 0.18s ease;
+      border: 1px solid transparent;
+    }
+    .nav-btn:hover {
+      color: var(--text);
+      background: rgba(192, 132, 252, 0.08);
+    }
+    .nav-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--level-start) 26%, transparent), color-mix(in srgb, var(--level-end) 14%, transparent));
+      border-color: color-mix(in srgb, var(--level-end) 42%, transparent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--level-glow) 50%, transparent);
+    }
+
+    .ring-glow {
+      filter: drop-shadow(0 0 10px var(--level-glow));
+    }
+
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1.75px solid rgba(192, 132, 252, 0.42);
+      background: rgba(168, 85, 247, 0.06);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+    .check-box.checked {
+      background: linear-gradient(135deg, var(--level-start), var(--level-end));
+      border-color: transparent;
+      box-shadow: 0 0 14px var(--level-glow);
+    }
+
+    .task-row {
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .task-row:hover {
+      background: rgba(192, 132, 252, 0.07);
+      border-color: rgba(192, 132, 252, 0.28);
+    }
+
+    .heatmap-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      position: relative;
+      cursor: pointer;
+    }
+    .heatmap-cell:hover {
+      transform: scale(1.06);
+      border-color: rgba(255, 255, 255, 0.65);
+      z-index: 2;
+    }
+
+    .heat-0 { background: rgba(255, 255, 255, 0.035); }
+
+    .year-spectrum {
+      background: linear-gradient(90deg,
+        #818cf8 0%,
+        #a78bfa 16%,
+        #a855f7 33%,
+        #c084fc 50%,
+        #d946ef 66%,
+        #f472b6 82%,
+        #fb7185 92%,
+        #fbbf24 100%
+      );
+    }
+
+    .modal-backdrop {
+      background: rgba(6, 4, 10, 0.78);
+      backdrop-filter: blur(8px);
+    }
+
+    .input-field {
+      background: rgba(11, 8, 18, 0.85);
+      border: 1px solid rgba(192, 132, 252, 0.22);
+      color: var(--text);
+      border-radius: 0.75rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-field:focus {
+      border-color: var(--level-end);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--level-glow) 45%, transparent);
+    }
+    select.input-field option {
+      background: #171224;
+      color: #f5f3ff;
+    }
+
+    .tf-pill {
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #c7bddb;
+      background: rgba(255, 255, 255, 0.02);
+      transition: all 0.18s ease;
+    }
+    .tf-pill:hover {
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+    }
+    .tf-pill.active {
+      color: #ffffff;
+      border-color: color-mix(in srgb, var(--level-end) 55%, transparent);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--level-start) 40%, transparent), color-mix(in srgb, var(--level-end) 28%, transparent));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--level-glow) 60%, transparent);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.22s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== MINIMAL MODE (Light / Normal & Dark) ==================== */
+    .toggle-track {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      position: relative;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #ffffff;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s cubic-bezier(.22,1,.36,1), background 0.2s ease;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+    .toggle-track.on {
+      background: linear-gradient(135deg, var(--level-start), var(--level-end));
+      border-color: transparent;
+    }
+    .toggle-track.on .toggle-thumb {
+      transform: translateX(20px);
+    }
+
+    body.minimal-mode {
+      background-image: none !important;
+    }
+    body.minimal-mode .purple-glow,
+    body.minimal-mode .ring-glow,
+    body.minimal-mode .level-bar,
+    body.minimal-mode .level-pill,
+    body.minimal-mode .check-box.checked,
+    body.minimal-mode .nav-btn.active,
+    body.minimal-mode .tf-pill.active {
+      box-shadow: none !important;
+      filter: none !important;
+    }
+
+    /* Minimal Normal (Light) — inspired by clean monochrome white bento cards */
+    body.minimal-mode.minimal-light {
+      --bg: #ececef;
+      --bg-elev: #f4f4f6;
+      --card: #ffffff;
+      --card-hover: #f7f7f9;
+      --border: #e2e2e7;
+      --border-strong: #c8c8d0;
+      --level-start: #18181b;
+      --level-end: #52525b;
+      --level-glow: rgba(24, 24, 27, 0.08);
+      --text: #18181b;
+      --muted: #71717a;
+      background-color: #ececef !important;
+      color: #18181b !important;
+    }
+    body.minimal-mode.minimal-light .card {
+      background: #ffffff !important;
+      border: 1px solid #e2e2e7 !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03) !important;
+    }
+    body.minimal-mode.minimal-light .card-soft {
+      background: #f5f5f7 !important;
+      border: 1px solid #e4e4e7 !important;
+    }
+    body.minimal-mode.minimal-light .text-white { color: #18181b !important; }
+    body.minimal-mode.minimal-light .text-\[\#9e93b8\],
+    body.minimal-mode.minimal-light .text-\[\#c7bddb\],
+    body.minimal-mode.minimal-light .text-\[\#d8cfe8\],
+    body.minimal-mode.minimal-light .text-\[\#e9d5ff\],
+    body.minimal-mode.minimal-light .text-\[\#d8b4fe\] { color: #52525b !important; }
+    body.minimal-mode.minimal-light .text-purple-200,
+    body.minimal-mode.minimal-light .text-purple-300,
+    body.minimal-mode.minimal-light .text-fuchsia-300,
+    body.minimal-mode.minimal-light .text-amber-300,
+    body.minimal-mode.minimal-light .text-amber-200,
+    body.minimal-mode.minimal-light .text-emerald-300 { color: #18181b !important; }
+    body.minimal-mode.minimal-light .bg-white\/5,
+    body.minimal-mode.minimal-light .bg-white\/10,
+    body.minimal-mode.minimal-light .bg-white\/\[0\.02\],
+    body.minimal-mode.minimal-light .bg-white\/\[0\.025\],
+    body.minimal-mode.minimal-light .bg-white\/\[0\.045\] { background-color: #f4f4f5 !important; }
+    body.minimal-mode.minimal-light .border-white\/5,
+    body.minimal-mode.minimal-light .border-white\/10,
+    body.minimal-mode.minimal-light .border-white\/15,
+    body.minimal-mode.minimal-light .border-white\/\[0\.06\],
+    body.minimal-mode.minimal-light .border-white\/\[0\.16\] { border-color: #e4e4e7 !important; }
+    body.minimal-mode.minimal-light .nav-btn { color: #71717a !important; }
+    body.minimal-mode.minimal-light .nav-btn:hover { background: #f4f4f5 !important; color: #18181b !important; }
+    body.minimal-mode.minimal-light .nav-btn.active {
+      background: #18181b !important;
+      border-color: #18181b !important;
+      color: #ffffff !important;
+    }
+    body.minimal-mode.minimal-light .nav-btn.active * { color: #ffffff !important; stroke: #ffffff !important; }
+    body.minimal-mode.minimal-light .purple-btn,
+    body.minimal-mode.minimal-light .level-gradient {
+      background: #18181b !important;
+      color: #ffffff !important;
+    }
+    body.minimal-mode.minimal-light .purple-btn svg,
+    body.minimal-mode.minimal-light .level-gradient svg { color: #ffffff !important; stroke: #ffffff !important; }
+    body.minimal-mode.minimal-light .ghost-btn {
+      background: #ffffff !important;
+      border: 1px solid #d4d4d8 !important;
+      color: #18181b !important;
+    }
+    body.minimal-mode.minimal-light .ghost-btn:hover { background: #f4f4f5 !important; }
+    body.minimal-mode.minimal-light .ghost-btn.active-chip,
+    body.minimal-mode.minimal-light .tf-pill.active {
+      background: #18181b !important;
+      border-color: #18181b !important;
+      color: #ffffff !important;
+    }
+    body.minimal-mode.minimal-light .tf-pill {
+      border-color: #d4d4d8 !important;
+      color: #52525b !important;
+      background: #ffffff !important;
+    }
+    body.minimal-mode.minimal-light .level-pill {
+      background: #18181b !important;
+      border-color: #18181b !important;
+      color: #ffffff !important;
+    }
+    body.minimal-mode.minimal-light .level-bar {
+      background: #18181b !important;
+    }
+    body.minimal-mode.minimal-light .check-box {
+      border-color: #a1a1aa !important;
+      background: #ffffff !important;
+    }
+    body.minimal-mode.minimal-light .check-box.checked {
+      background: #18181b !important;
+      border-color: #18181b !important;
+    }
+    body.minimal-mode.minimal-light .check-box.checked svg { stroke: #ffffff !important; }
+    body.minimal-mode.minimal-light .task-row:hover {
+      background: #f4f4f5 !important;
+      border-color: #d4d4d8 !important;
+    }
+    body.minimal-mode.minimal-light .input-field {
+      background: #ffffff !important;
+      border-color: #d4d4d8 !important;
+      color: #18181b !important;
+    }
+    body.minimal-mode.minimal-light select.input-field option {
+      background: #ffffff !important;
+      color: #18181b !important;
+    }
+    body.minimal-mode.minimal-light .toggle-track {
+      background: #d4d4d8 !important;
+      border-color: #c4c4cc !important;
+    }
+    body.minimal-mode.minimal-light .toggle-track.on {
+      background: #18181b !important;
+      border-color: #18181b !important;
+    }
+    body.minimal-mode.minimal-light nav.lg\:hidden {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-top-color: #e4e4e7 !important;
+    }
+    body.minimal-mode.minimal-light #toast {
+      background: #18181b !important;
+      border-color: #18181b !important;
+      color: #ffffff !important;
+    }
+    body.minimal-mode.minimal-light .heat-0 { background: #f4f4f5 !important; }
+    body.minimal-mode.minimal-light .heatmap-cell.text-white,
+    body.minimal-mode.minimal-light .level-gradient.text-white,
+    body.minimal-mode.minimal-light .purple-btn.text-white { color: #ffffff !important; }
+    body.minimal-mode.minimal-light .year-spectrum { background: #18181b !important; }
+    body.minimal-mode.minimal-light .modal-backdrop { background: rgba(24, 24, 27, 0.35) !important; }
+    body.minimal-mode.minimal-light .ring-track-circle { stroke: #e4e4e7 !important; }
+
+    /* Minimal Dark — crisp matte monochrome dark bento cards */
+    body.minimal-mode.minimal-dark {
+      --bg: #0f0f11;
+      --bg-elev: #151518;
+      --card: #18181b;
+      --card-hover: #202024;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --level-start: #d4d4d8;
+      --level-end: #fafafa;
+      --level-glow: rgba(255, 255, 255, 0.08);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      background-color: #0f0f11 !important;
+      color: #fafafa !important;
+    }
+    body.minimal-mode.minimal-dark .card {
+      background: #18181b !important;
+      border: 1px solid #27272a !important;
+      box-shadow: none !important;
+    }
+    body.minimal-mode.minimal-dark .card-soft {
+      background: #202024 !important;
+      border: 1px solid #2e2e33 !important;
+    }
+    body.minimal-mode.minimal-dark .nav-btn.active {
+      background: #fafafa !important;
+      border-color: #fafafa !important;
+      color: #111113 !important;
+    }
+    body.minimal-mode.minimal-dark .nav-btn.active * { color: #111113 !important; stroke: #111113 !important; }
+    body.minimal-mode.minimal-dark .purple-btn,
+    body.minimal-mode.minimal-dark .level-gradient {
+      background: #fafafa !important;
+      color: #111113 !important;
+    }
+    body.minimal-mode.minimal-dark .ghost-btn.active-chip,
+    body.minimal-mode.minimal-dark .tf-pill.active,
+    body.minimal-mode.minimal-dark .level-pill {
+      background: #fafafa !important;
+      border-color: #fafafa !important;
+      color: #111113 !important;
+    }
+    body.minimal-mode.minimal-dark .level-bar { background: #fafafa !important; }
+    body.minimal-mode.minimal-dark .check-box.checked { background: #fafafa !important; border-color: #fafafa !important; }
+    body.minimal-mode.minimal-dark .check-box.checked svg { stroke: #111113 !important; }
+    body.minimal-mode.minimal-dark .text-purple-200,
+    body.minimal-mode.minimal-dark .text-purple-300,
+    body.minimal-mode.minimal-dark .text-fuchsia-300,
+    body.minimal-mode.minimal-dark .text-amber-300,
+    body.minimal-mode.minimal-dark .text-emerald-300 { color: #e4e4e7 !important; }
+    body.minimal-mode.minimal-dark .toggle-track.on { background: #fafafa !important; border-color: #fafafa !important; }
+    body.minimal-mode.minimal-dark .toggle-track.on .toggle-thumb { background: #111113 !important; }
+    body.minimal-mode.minimal-dark .year-spectrum { background: #fafafa !important; }
+    body.minimal-mode.minimal-dark #toast {
+      background: #27272a !important;
+      border-color: #3f3f46 !important;
+      color: #fafafa !important;
+    }
+    body.minimal-mode.minimal-dark nav.lg\:hidden {
+      background: rgba(18, 18, 20, 0.96) !important;
+      border-top-color: #27272a !important;
+    }
+    body.minimal-mode.minimal-dark .heat-0 { background: #222226 !important; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(192, 132, 252, 0.24); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(192, 132, 252, 0.4); }
+  </style>
+</head>
+<body class="overflow-x-hidden">
+  <!-- App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row max-w-[1280px] mx-auto px-3 sm:px-6 pt-3 pb-24 lg:py-6 gap-5">
+
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="hidden lg:flex flex-col w-56 shrink-0 card p-4 h-[calc(100vh-3rem)] sticky top-6">
+      <div class="flex items-center gap-3 px-2 pt-1 pb-6">
+        <div class="w-9 h-9 rounded-xl level-gradient flex items-center justify-center purple-glow shrink-0">
+          <svg class="w-5 h-5 text-[#0e0817]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a9 9 0 1 0 9 9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-lg font-extrabold tracking-tight leading-none text-white">cadence</div>
+          <div class="text-[11px] text-[#9e93b8] mt-1">daily goal tracker</div>
+        </div>
+      </div>
+
+      <nav class="flex flex-col gap-1.5" aria-label="Primary navigation">
+        <button data-tab="today" class="nav-btn active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>Today</span>
+        </button>
+        <button data-tab="progress" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Progress</span>
+        </button>
+        <button data-tab="goals" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left">
+          <i data-lucide="target" class="w-4 h-4"></i>
+          <span>Goals</span>
+        </button>
+        <button data-tab="settings" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="mt-auto pt-4 border-t border-white/5">
+        <div class="card-soft p-3">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-[#9e93b8]">Day Level</span>
+            <span id="sidebar-level-text" class="text-white font-bold">Day 1 / 365</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div id="sidebar-year-bar" class="h-full level-bar rounded-full transition-all duration-300" style="width: 1%"></div>
+          </div>
+          <div id="sidebar-season-label" class="text-[11px] text-[#c7bddb] mt-1.5">Season: Early Year</div>
+          <div id="sync-status-pill" class="mt-2 pt-2 border-t border-white/5 flex items-center gap-1.5 text-[11px] text-[#9e93b8]">
+            <span id="sync-dot-circle" class="w-1.5 h-1.5 rounded-full level-gradient"></span>
+            <span id="sync-status-text">Local storage</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Header -->
+    <header class="flex lg:hidden items-center justify-between px-1 pt-1">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl level-gradient flex items-center justify-center purple-glow">
+          <svg class="w-4 h-4 text-[#0e0817]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a9 9 0 1 0 9 9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        </div>
+        <span class="text-lg font-extrabold tracking-tight text-white">cadence</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="mobile-level-badge" class="text-xs font-bold px-2.5 py-1 rounded-full level-pill">Day 1</span>
+        <span id="mobile-sync-dot" class="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[#9e93b8]">Local</span>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0">
+
+      <!-- Migration Banner (shown after Google login when local data exists) -->
+      <div id="migration-banner" class="hidden card p-4 mb-5 border-purple-400/40 bg-purple-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <i data-lucide="cloud-upload" class="w-5 h-5 text-purple-300 shrink-0 mt-0.5"></i>
+          <div>
+            <div class="text-sm font-semibold text-white">Move your local data to Firebase?</div>
+            <div class="text-xs text-[#c7bddb] mt-0.5">We found saved goals and history on this device. You can upload them to your cloud account now.</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-migrate-yes" class="purple-btn text-xs px-3.5 py-2 rounded-xl">Move to Cloud</button>
+          <button id="btn-migrate-no" class="ghost-btn text-xs px-3 py-2 rounded-xl">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- ==================== SCREEN 1: TODAY ==================== -->
+      <section id="view-today" class="fade-in space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Today</h1>
+            <p id="today-subtitle" class="text-sm text-[#9e93b8] mt-0.5">Stay consistent, one day at a time.</p>
+          </div>
+          <div class="flex items-center gap-1.5 self-start sm:self-auto card-soft p-1">
+            <button id="btn-prev-day" class="p-2 rounded-lg hover:bg-white/10 text-[#c7bddb] hover:text-white transition" aria-label="Previous day">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-reset-day" class="px-3 py-1.5 rounded-lg text-xs font-medium text-white hover:bg-white/10 transition min-w-[136px] text-center flex items-center justify-center gap-1.5" title="Open calendar">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 opacity-80"></i>
+              <span id="btn-reset-day-label">Today</span>
+            </button>
+            <button id="btn-next-day" class="p-2 rounded-lg hover:bg-white/10 text-[#c7bddb] hover:text-white transition" aria-label="Next day">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bento Hero Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- Completion Ring Card -->
+          <div class="md:col-span-5 card p-5 flex items-center justify-between gap-4">
+            <div class="relative w-32 h-32 shrink-0">
+              <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop id="ring-stop-1" offset="0%" stop-color="#a78bfa" />
+                    <stop id="ring-stop-2" offset="100%" stop-color="#818cf8" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track-circle" cx="60" cy="60" r="50" stroke="rgba(255,255,255,0.08)" stroke-width="11" fill="none" />
+                <circle id="completion-ring" class="ring-glow" cx="60" cy="60" r="50" stroke="url(#ringGrad)" stroke-width="11" stroke-linecap="round" fill="none" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset 0.45s cubic-bezier(.22,1,.36,1);" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="ring-percent" class="text-2xl font-extrabold text-white leading-none">0%</span>
+                <span id="ring-count" class="text-[11px] text-[#9e93b8] mt-1">0 / 0 done</span>
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--level-end);">Completion</div>
+              <div id="today-status-title" class="text-lg font-bold text-white mt-1 leading-snug">Ready to start</div>
+              <div id="today-done-sub" class="text-xs text-[#9e93b8] mt-1.5">Check off today's goals</div>
+            </div>
+          </div>
+
+          <!-- Daily Level (Day of Year), Streak & Remaining Card -->
+          <div class="md:col-span-7 card p-5 flex flex-col justify-between gap-4">
+            <div class="grid grid-cols-3 gap-3">
+              <div class="card-soft p-3.5">
+                <div class="flex items-center gap-1.5 text-[11px] text-[#9e93b8]">
+                  <i data-lucide="calendar-days" class="w-3.5 h-3.5" style="color: var(--level-start);"></i>
+                  <span>Day Level</span>
+                </div>
+                <div id="stat-day-level" class="text-xl sm:text-2xl font-extrabold text-white mt-1.5">Day 1</div>
+              </div>
+              <div class="card-soft p-3.5">
+                <div class="flex items-center gap-1.5 text-[11px] text-[#9e93b8]">
+                  <i data-lucide="hourglass" class="w-3.5 h-3.5" style="color: var(--level-end);"></i>
+                  <span>Left in Year</span>
+                </div>
+                <div id="stat-days-left" class="text-xl sm:text-2xl font-extrabold text-white mt-1.5">364d</div>
+              </div>
+              <div class="card-soft p-3.5">
+                <div class="flex items-center gap-1.5 text-[11px] text-[#9e93b8]">
+                  <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-300"></i>
+                  <span>Streak</span>
+                </div>
+                <div id="stat-streak" class="text-xl sm:text-2xl font-extrabold text-white mt-1.5">0d</div>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span id="today-year-label" class="text-[#c7bddb]">2027 · Day 1 of 365</span>
+                <span id="today-year-pct" class="font-semibold" style="color: var(--level-end);">0.0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+                <div id="today-year-bar" class="h-full level-bar rounded-full transition-all duration-500" style="width: 1%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-[#9e93b8] mt-1.5">
+                <span id="today-month-label">Month end progress: 1 / 31</span>
+                <span id="today-season-pill" class="px-2 py-0.5 rounded-full level-pill text-[10px] font-semibold">Early Year</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Task Checklist Card -->
+        <div class="card p-5">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-white">Daily checklist</h2>
+              <p class="text-xs text-[#9e93b8] mt-0.5">Complete at least 1 goal to keep your streak alive</p>
+            </div>
+            <button id="btn-quick-add-goal" class="ghost-btn text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add goal</span>
+            </button>
+          </div>
+          <div id="today-task-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: PROGRESS ==================== -->
+      <section id="view-progress" class="hidden fade-in space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Progress</h1>
+            <p class="text-sm text-[#9e93b8] mt-0.5">Compare this month and last month at a glance.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button id="btn-jump-last-month" class="ghost-btn text-xs font-medium px-3 py-2 rounded-xl">Last Month</button>
+            <button id="btn-jump-this-month" class="ghost-btn active-chip text-xs font-medium px-3 py-2 rounded-xl">This Month</button>
+            <div class="flex items-center gap-1 card-soft p-1">
+              <button id="btn-prev-month" class="p-1.5 rounded-lg hover:bg-white/10 text-[#c7bddb] hover:text-white transition" aria-label="Previous month">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <span id="progress-month-label" class="px-2.5 text-xs font-semibold text-white min-w-[108px] text-center">Month YYYY</span>
+              <button id="btn-next-month" class="p-1.5 rounded-lg hover:bg-white/10 text-[#c7bddb] hover:text-white transition" aria-label="Next month">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary KPI Row -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          <div class="card p-4">
+            <div class="text-xs text-[#9e93b8] flex items-center gap-1.5">
+              <i data-lucide="trophy" class="w-3.5 h-3.5 text-amber-300"></i>
+              <span>Best streak</span>
+            </div>
+            <div id="prog-best-streak" class="text-2xl font-extrabold text-white mt-1.5">0d</div>
+          </div>
+          <div class="card p-4">
+            <div class="text-xs text-[#9e93b8] flex items-center gap-1.5">
+              <i data-lucide="flame" class="w-3.5 h-3.5" style="color: var(--level-end);"></i>
+              <span>Current streak</span>
+            </div>
+            <div id="prog-curr-streak" class="text-2xl font-extrabold text-white mt-1.5">0d</div>
+          </div>
+          <div class="card p-4">
+            <div class="text-xs text-[#9e93b8] flex items-center gap-1.5">
+              <i data-lucide="percent" class="w-3.5 h-3.5" style="color: var(--level-start);"></i>
+              <span>Month rate</span>
+            </div>
+            <div id="prog-month-rate" class="text-2xl font-extrabold text-white mt-1.5">0%</div>
+          </div>
+          <div class="card p-4">
+            <div class="text-xs text-[#9e93b8] flex items-center gap-1.5">
+              <i data-lucide="check-check" class="w-3.5 h-3.5 text-emerald-300"></i>
+              <span>Active days</span>
+            </div>
+            <div id="prog-active-days" class="text-2xl font-extrabold text-white mt-1.5">0</div>
+          </div>
+        </div>
+
+        <!-- Charts Row: Weekly Bar Chart + Monthly Calendar Heatmap -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 card p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base font-semibold text-white">Weekly completion</h2>
+                <p class="text-xs text-[#9e93b8] mt-0.5">Last 7 days completion rate</p>
+              </div>
+              <span id="weekly-avg-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full level-pill">0% avg</span>
+            </div>
+            <div class="relative h-64">
+              <canvas id="weekly-bar-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 card p-5">
+            <div class="flex items-center justify-between mb-4 gap-2">
+              <div class="min-w-0">
+                <h2 id="heatmap-heading" class="text-base font-semibold text-white truncate">Monthly heatmap</h2>
+                <p id="heatmap-hover-info" class="text-xs text-[#9e93b8] mt-0.5 truncate">Tap or hover a day for details</p>
+              </div>
+              <div id="heatmap-legend" class="flex items-center gap-1 text-[10px] text-[#9e93b8] shrink-0"></div>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5 text-[11px] text-[#9e93b8] text-center mb-1.5 font-medium">
+              <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+            </div>
+            <div id="monthly-heatmap-grid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Performance Trend Area Chart (Trial Style) -->
+        <div class="card p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 id="trend-heading" class="text-base font-semibold text-white">Monthly trend</h2>
+              <p id="trend-subtitle" class="text-xs text-[#9e93b8] mt-0.5">Daily completion performance · Hover or tap for details</p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-tf="days" class="tf-pill active">Days</button>
+              <button type="button" data-tf="week" class="tf-pill">Week</button>
+              <button type="button" data-tf="months" class="tf-pill">Months</button>
+              <span id="trend-avg-badge" class="ml-1 text-xs font-semibold px-2.5 py-1 rounded-full level-pill">Avg: 0%</span>
+            </div>
+          </div>
+          <div class="relative h-64">
+            <canvas id="monthly-trend-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Full Year (365-day) Real-Time Tracker & Color Journey -->
+        <div class="card p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                <i data-lucide="calendar-range" class="w-4 h-4" style="color: var(--level-end);"></i>
+                <span id="prog-year-heading">Year Progress</span>
+              </h2>
+              <p id="prog-year-live-sub" class="text-xs text-[#9e93b8] mt-0.5">Live day-level count based on today's date</p>
+            </div>
+            <span id="prog-year-pct-badge" class="self-start sm:self-auto text-xs font-bold px-3 py-1 rounded-full level-pill">0% elapsed</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+            <div class="card-soft p-3.5">
+              <div class="text-[11px] text-[#9e93b8]">Current day level</div>
+              <div class="text-xl font-extrabold text-white mt-1">Day <span id="prog-year-day">1</span><span class="text-xs font-medium text-[#9e93b8]"> / <span id="prog-year-total">365</span></span></div>
+            </div>
+            <div class="card-soft p-3.5">
+              <div class="text-[11px] text-[#9e93b8]">Days remaining</div>
+              <div id="prog-year-left" class="text-xl font-extrabold mt-1" style="color: var(--level-end);">364</div>
+            </div>
+            <div class="card-soft p-3.5">
+              <div class="text-[11px] text-[#9e93b8]">Days logged</div>
+              <div id="prog-year-logged" class="text-xl font-extrabold text-emerald-300 mt-1">0</div>
+            </div>
+            <div class="card-soft p-3.5">
+              <div class="text-[11px] text-[#9e93b8]">Year elapsed</div>
+              <div id="prog-year-exact-pct" class="text-xl font-extrabold text-white mt-1">0.0%</div>
+            </div>
+          </div>
+
+          <!-- Jan -> Dec Color Spectrum showing level color shift toward December -->
+          <div class="relative w-full h-3.5 rounded-full overflow-hidden bg-white/10">
+            <div class="year-spectrum w-full h-full opacity-30"></div>
+            <div id="prog-year-bar" class="year-spectrum absolute top-0 left-0 h-full rounded-full transition-all duration-500" style="width: 1%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-[#9e93b8] mt-2">
+            <span>Jan · Lavender</span>
+            <span>Apr · Violet</span>
+            <span>Aug · Orchid</span>
+            <span>Dec · Gold-Rose</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: GOALS ==================== -->
+      <section id="view-goals" class="hidden fade-in space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Goals</h1>
+            <p class="text-sm text-[#9e93b8] mt-0.5">Manage tasks, categories, and schedules.</p>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <button id="btn-toggle-archived" class="ghost-btn text-xs font-medium px-3.5 py-2.5 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="archive" class="w-3.5 h-3.5"></i>
+              <span id="toggle-archived-label">Show archived</span>
+            </button>
+            <button id="btn-new-goal" class="purple-btn text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>New goal</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress bar per category -->
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-white">Category progress</h2>
+              <p class="text-xs text-[#9e93b8] mt-0.5">Completion rate over the last 30 days</p>
+            </div>
+          </div>
+          <div id="category-progress-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- Goals List -->
+        <div class="card p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
+            <div class="flex items-center gap-3">
+              <h2 id="goals-list-heading" class="text-base font-semibold text-white">Active goals</h2>
+              <span id="goals-count-pill" class="text-xs text-[#9e93b8]">0 goals</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="btn-select-all-goals" class="ghost-btn text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                <span id="select-all-label">Select all</span>
+              </button>
+              <div id="bulk-actions-bar" class="hidden flex items-center gap-1.5">
+                <button type="button" id="btn-bulk-archive" class="ghost-btn text-xs font-medium px-3 py-1.5 rounded-lg text-amber-200 border-amber-400/20 hover:bg-amber-500/10">Archive</button>
+                <button type="button" id="btn-bulk-restore" class="hidden purple-btn text-xs px-3 py-1.5 rounded-lg">Restore</button>
+                <button type="button" id="btn-bulk-delete" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 transition">Delete</button>
+              </div>
+            </div>
+          </div>
+          <div id="goals-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: SETTINGS ==================== -->
+      <section id="view-settings" class="hidden fade-in space-y-5">
+        <!-- Main Settings View -->
+        <div id="settings-main-view" class="space-y-5">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Settings</h1>
+            <p class="text-sm text-[#9e93b8] mt-0.5">Account sync, appearance, backups, and day-level rules.</p>
+          </div>
+
+          <!-- Account / Firebase Card (Direct Email + Password Sign-In) -->
+          <div class="card p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div id="user-avatar" class="w-12 h-12 rounded-2xl level-pill flex items-center justify-center font-bold text-lg shrink-0 overflow-hidden">
+                  <i data-lucide="user" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <div id="account-title" class="text-base font-semibold text-white truncate">Sign in to sync</div>
+                  <div id="account-subtitle" class="text-xs text-[#9e93b8] mt-0.5">Use your email and password to sync across devices.</div>
+                </div>
+              </div>
+              <button id="btn-google-logout" class="hidden ghost-btn text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 self-start sm:self-auto shrink-0">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Log out</span>
+              </button>
+            </div>
+
+            <!-- Direct Email + Password Form -->
+            <form id="email-login-form" class="space-y-3 pt-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input id="login-email-input" type="email" autocomplete="username" required placeholder="Your email (e.g. you@gmail.com)" class="input-field w-full px-3.5 py-2.5 text-sm" />
+                <div class="relative">
+                  <input id="login-password-input" type="password" autocomplete="current-password" required placeholder="Password" class="input-field w-full px-3.5 py-2.5 pr-10 text-sm" />
+                  <button type="button" id="btn-toggle-pw" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9e93b8] hover:text-white p-1" aria-label="Show password">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div id="login-error-msg" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2"></div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="submit" id="btn-email-login" class="purple-btn text-xs px-5 py-2.5 rounded-xl flex items-center gap-2">
+                  <i data-lucide="log-in" class="w-4 h-4"></i>
+                  <span>Sign in</span>
+                </button>
+                <button type="button" id="btn-google-login" class="ghost-btn text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
+                  <span>Or continue with Google</span>
+                </button>
+              </div>
+            </form>
+
+            <div id="firebase-config-banner" class="card-soft p-3.5 text-xs text-[#c7bddb] flex items-start gap-2.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-purple-300 shrink-0 mt-0.5"></i>
+              <span id="firebase-config-note">Connected to your private Firebase project. Sign in once on each device to stay synced automatically.</span>
+            </div>
+          </div>
+
+          <!-- Colors & Appearance Folder Entry (opens dedicated sub-screen) -->
+          <button type="button" id="btn-open-colors-folder" class="card w-full p-5 flex items-center justify-between gap-4 text-left hover:border-white/25 transition">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-2xl level-gradient flex items-center justify-center shrink-0">
+                <i data-lucide="palette" class="w-5 h-5 text-[#0e0817]"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-base font-semibold text-white">Colors & Minimal Mode</div>
+                <div class="text-xs text-[#9e93b8] mt-0.5">Dynamic seasonal colors, presets, custom color, and Minimal Mode</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span id="settings-color-summary-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full level-pill">Dynamic</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-[#9e93b8]"></i>
+            </div>
+          </button>
+
+          <!-- Export / Import Card -->
+          <div class="card p-5">
+            <h2 class="text-base font-semibold text-white">Backup & Data</h2>
+            <p class="text-xs text-[#9e93b8] mt-0.5 mb-4">Export a full backup or import your saved goals and history from a JSON or CSV file.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="card-soft p-3.5 space-y-2.5">
+                <div class="text-[11px] uppercase tracking-wider text-purple-300 font-semibold">Export</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btn-export-json" class="ghost-btn text-xs font-medium py-2.5 px-3 rounded-xl flex flex-col items-center justify-center gap-1">
+                    <i data-lucide="download" class="w-4 h-4 text-purple-300"></i>
+                    <span>Export JSON</span>
+                  </button>
+                  <button id="btn-export-csv" class="ghost-btn text-xs font-medium py-2.5 px-3 rounded-xl flex flex-col items-center justify-center gap-1">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-fuchsia-300"></i>
+                    <span>Export CSV</span>
+                  </button>
+                </div>
+              </div>
+              <div class="card-soft p-3.5 space-y-2.5">
+                <div class="text-[11px] uppercase tracking-wider text-fuchsia-300 font-semibold">Import</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btn-import-json" class="ghost-btn text-xs font-medium py-2.5 px-3 rounded-xl flex flex-col items-center justify-center gap-1">
+                    <i data-lucide="upload" class="w-4 h-4 text-purple-300"></i>
+                    <span>Import JSON</span>
+                  </button>
+                  <button id="btn-import-csv" class="ghost-btn text-xs font-medium py-2.5 px-3 rounded-xl flex flex-col items-center justify-center gap-1">
+                    <i data-lucide="file-up" class="w-4 h-4 text-fuchsia-300"></i>
+                    <span>Import CSV</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p id="backup-last-status" class="text-[11px] text-[#9e93b8] mt-3">Importing replaces the current local view with the uploaded file (and syncs to Firebase if signed in).</p>
+            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            <input id="input-import-csv" type="file" accept=".csv,text/csv" class="hidden" />
+          </div>
+
+          <!-- Simple Day-Level & Streak Rules -->
+          <div class="card p-5">
+            <h2 class="text-base font-semibold text-white mb-3">Day-Level & Streak Rules</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="card-soft p-3.5">
+                <div class="flex items-center gap-2 text-sm font-semibold mb-1" style="color: var(--level-start);">
+                  <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                  <span>Day Levels</span>
+                </div>
+                <p class="text-xs text-[#c7bddb] leading-relaxed">Every calendar day is a level: <strong>Day 1</strong> on Jan 1 through <strong>Day 365</strong> (366 in leap years) on Dec 31.</p>
+              </div>
+              <div class="card-soft p-3.5">
+                <div class="flex items-center gap-2 text-sm font-semibold mb-1" style="color: var(--level-end);">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  <span>History Safe</span>
+                </div>
+                <p class="text-xs text-[#c7bddb] leading-relaxed">Editing, archiving, or deleting a goal never changes past completion logs, heatmaps, or streaks.</p>
+              </div>
+              <div class="card-soft p-3.5">
+                <div class="flex items-center gap-2 text-sm font-semibold text-amber-300 mb-1">
+                  <i data-lucide="flame" class="w-4 h-4"></i>
+                  <span>Streak</span>
+                </div>
+                <p class="text-xs text-[#c7bddb] leading-relaxed">Complete at least <strong>1 scheduled goal</strong> per day to keep your streak going.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Danger / Reset Card -->
+          <div class="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold text-white">Reset sample data</div>
+              <div class="text-xs text-[#9e93b8] mt-0.5">Clear everything or restore starter goals and demo history (including last month).</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="btn-restore-demo" class="ghost-btn text-xs px-3.5 py-2 rounded-xl">Load demo</button>
+              <button id="btn-clear-all" class="text-xs px-3.5 py-2 rounded-xl border border-rose-500/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 transition">Clear all</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dedicated Colors & Minimal Mode Sub-View (opened only when clicked) -->
+        <div id="settings-colors-view" class="hidden fade-in space-y-5">
+          <div class="flex items-center gap-3">
+            <button type="button" id="btn-close-colors-folder" class="ghost-btn text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Back</span>
+            </button>
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight text-white">Colors & Minimal Mode</h1>
+              <p class="text-xs text-[#9e93b8]">Customize your theme across Today, Progress, Goals, and Settings.</p>
+            </div>
+          </div>
+
+          <!-- Minimal Mode Card -->
+          <div class="card p-5 space-y-4">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <h2 class="text-base font-semibold text-white">Minimal Mode</h2>
+                <p class="text-xs text-[#9e93b8] mt-0.5">Clean monochrome layout with flat cards and zero glow. Switch between Normal (light) and Dark.</p>
+              </div>
+              <button type="button" id="btn-toggle-minimal" class="toggle-track" role="switch" aria-checked="false" aria-label="Toggle minimal mode">
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+            <div id="minimal-tone-wrap" class="grid grid-cols-2 gap-2.5 pt-1">
+              <button type="button" data-minimal-tone="light" class="minimal-tone-btn ghost-btn text-xs font-medium py-2.5 px-3 rounded-xl flex items-center justify-center gap-2">
+                <i data-lucide="sun" class="w-4 h-4"></i>
+                <span>Normal (Light)</span>
+              </button>
+              <button type="button" data-minimal-tone="dark" class="minimal-tone-btn ghost-btn text-xs font-medium py-2.5 px-3 rounded-xl flex items-center justify-center gap-2">
+                <i data-lucide="moon" class="w-4 h-4"></i>
+                <span>Dark</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Appearance / Color Theme Card -->
+          <div class="card p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold text-white">Color Theme</h2>
+                <p class="text-xs text-[#9e93b8] mt-0.5">Use the seasonal day-level colors, pick a preset, or set your own.</p>
+              </div>
+              <span id="theme-mode-badge" class="self-start sm:self-auto text-[11px] font-semibold px-2.5 py-1 rounded-full level-pill">Dynamic</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-theme-mode="dynamic" class="theme-mode-btn ghost-btn text-xs font-medium py-2.5 px-3 rounded-xl">Dynamic (Default)</button>
+              <button type="button" data-theme-mode="preset" class="theme-mode-btn ghost-btn text-xs font-medium py-2.5 px-3 rounded-xl">Presets</button>
+              <button type="button" data-theme-mode="custom" class="theme-mode-btn ghost-btn text-xs font-medium py-2.5 px-3 rounded-xl">Custom</button>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <div class="text-[11px] text-[#9e93b8] font-medium">Normal colors</div>
+              <div id="normal-preset-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="text-[11px] text-[#9e93b8] font-medium">Seasonal presets (Jan → Dec)</div>
+              <div id="seasonal-preset-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
+            </div>
+
+            <div class="card-soft p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-semibold text-white">Custom color</div>
+                <button type="button" id="btn-apply-custom-theme" class="purple-btn text-[11px] px-3 py-1.5 rounded-lg">Apply custom</button>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex items-center gap-2.5 card-soft p-2.5 cursor-pointer">
+                  <input id="custom-color-start" type="color" value="#a855f7" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0" />
+                  <div class="min-w-0">
+                    <div class="text-[11px] text-[#9e93b8]">Primary</div>
+                    <div id="custom-color-start-hex" class="text-xs font-mono text-white truncate">#a855f7</div>
+                  </div>
+                </label>
+                <label class="flex items-center gap-2.5 card-soft p-2.5 cursor-pointer">
+                  <input id="custom-color-end" type="color" value="#e879f9" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0" />
+                  <div class="min-w-0">
+                    <div class="text-[11px] text-[#9e93b8]">Accent</div>
+                    <div id="custom-color-end-hex" class="text-xs font-mono text-white truncate">#e879f9</div>
+                  </div>
+                </label>
+              </div>
+              <div class="w-full h-2.5 rounded-full overflow-hidden bg-white/10">
+                <div id="custom-color-preview" class="h-full rounded-full transition-all duration-200" style="background: linear-gradient(90deg, #a855f7, #e879f9);"></div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-white/5">
+              <div class="text-[11px] text-[#9e93b8] mb-2">Monthly level color journey (Jan → Dec)</div>
+              <div id="month-swatch-row" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (4 screens only) -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#0e0a17]/95 backdrop-blur-xl border-t border-purple-400/15 px-2 py-2" aria-label="Mobile navigation">
+    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+      <button data-tab="today" class="nav-btn active flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-medium">
+        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+        <span>Today</span>
+      </button>
+      <button data-tab="progress" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-medium">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Progress</span>
+      </button>
+      <button data-tab="goals" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-medium">
+        <i data-lucide="target" class="w-4 h-4"></i>
+        <span>Goals</span>
+      </button>
+      <button data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-medium">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+        <span>Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL: ADD / EDIT GOAL ==================== -->
+  <div id="goal-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-5 sm:p-6 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="goal-modal-title" class="text-lg font-bold text-white">New goal</h3>
+        <button id="btn-close-goal-modal" class="p-1.5 rounded-lg text-[#9e93b8] hover:text-white hover:bg-white/10 transition" aria-label="Close modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="goal-form" class="space-y-4">
+        <input type="hidden" id="goal-edit-id" />
+        <div>
+          <label for="goal-title-input" class="block text-xs font-medium text-[#c7bddb] mb-1.5">Goal name</label>
+          <input id="goal-title-input" type="text" required maxlength="60" placeholder="e.g. Read 20 pages" class="input-field w-full px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="goal-category-input" class="block text-xs font-medium text-[#c7bddb] mb-1.5">Category</label>
+          <input id="goal-category-input" list="category-suggestions" required maxlength="24" placeholder="Learning" class="input-field w-full px-3.5 py-2.5 text-sm" />
+          <datalist id="category-suggestions">
+            <option value="Learning"></option>
+            <option value="Fitness"></option>
+            <option value="Creativity"></option>
+            <option value="Focus"></option>
+            <option value="Finance"></option>
+            <option value="Health"></option>
+          </datalist>
+        </div>
+        <div>
+          <label for="goal-schedule-select" class="block text-xs font-medium text-[#c7bddb] mb-1.5">Schedule</label>
+          <select id="goal-schedule-select" class="input-field w-full px-3.5 py-2.5 text-sm">
+            <option value="daily">Every day</option>
+            <option value="weekdays">Weekdays (Mon–Fri)</option>
+            <option value="weekends">Weekends (Sat–Sun)</option>
+            <option value="custom">Custom days</option>
+          </select>
+        </div>
+        <div id="custom-days-wrap" class="hidden">
+          <div class="text-xs font-medium text-[#c7bddb] mb-2">Pick days</div>
+          <div class="grid grid-cols-7 gap-1.5">
+            <button type="button" data-day="1" class="day-chip py-2 rounded-lg text-xs font-semibold border border-white/10 bg-white/5 text-[#9e93b8]">M</button>
+            <button type="button" data-day="2" class="day-chip py-2 rounded-lg text-xs font-semibold border border-white/10 bg-white/5 text-[#9e93b8]">T</button>
+            <button type="button" data-day="3" class="day-chip py-2 rounded-lg text-xs font-semibold border border-white/10 bg-white/5 text-[#9e93b8]">W</button>
+            <button type="button" data-day="4" class="day-chip py-2 rounded-lg text-xs font-semibold border border-white/10 bg-white/5 text-[#9e93b8]">T</button>
+            <button type="button" data-day="5" class="day-chip py-2 rounded-lg text-xs font-semibold border border-white/10 bg-white/5 text-[#9e93b8]">F</button>
+            <button type="button" data-day="6" class="day-chip py-2 rounded-lg text-xs font-semibold border border-white/10 bg-white/5 text-[#9e93b8]">S</button>
+            <button type="button" data-day="0" class="day-chip py-2 rounded-lg text-xs font-semibold border border-white/10 bg-white/5 text-[#9e93b8]">S</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-goal" class="ghost-btn text-xs px-4 py-2.5 rounded-xl">Cancel</button>
+          <button type="submit" class="purple-btn text-xs px-5 py-2.5 rounded-xl">Save goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CALENDAR DATE PICKER ==================== -->
+  <div id="date-picker-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-sm p-5 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-cal-prev-month" class="p-1.5 rounded-lg hover:bg-white/10 text-[#c7bddb] hover:text-white transition" aria-label="Previous month">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <h3 id="cal-modal-month-label" class="text-sm font-bold text-white min-w-[126px] text-center">Month YYYY</h3>
+          <button type="button" id="btn-cal-next-month" class="p-1.5 rounded-lg hover:bg-white/10 text-[#c7bddb] hover:text-white transition" aria-label="Next month">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <button type="button" id="btn-close-date-modal" class="p-1.5 rounded-lg text-[#9e93b8] hover:text-white hover:bg-white/10 transition" aria-label="Close calendar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-[11px] text-[#9e93b8] text-center mb-2 font-medium">
+        <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+      </div>
+      <div id="cal-modal-grid" class="grid grid-cols-7 gap-1"></div>
+      <div class="flex items-center justify-between mt-4 pt-3 border-t border-white/5">
+        <span class="text-[11px] text-[#9e93b8]">Tap any day to jump there</span>
+        <button type="button" id="btn-cal-go-today" class="purple-btn text-xs px-3.5 py-1.5 rounded-lg">Go to Today</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMATION ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-sm p-5 fade-in">
+      <h3 id="confirm-title" class="text-base font-bold text-white">Are you sure?</h3>
+      <p id="confirm-desc" class="text-xs text-[#c7bddb] mt-1.5 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button id="btn-confirm-cancel" class="ghost-btn text-xs px-3.5 py-2 rounded-xl">Cancel</button>
+        <button id="btn-confirm-ok" class="purple-btn text-xs px-4 py-2 rounded-xl">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-[#1f1733] border border-purple-400/40 text-xs font-medium text-white shadow-2xl purple-glow max-w-[90vw] text-center"></div>
+
+  <script>
+    /* =====================================================================
+     *  FIREBASE CONFIG — PASTE YOUR OWN VALUES BELOW (Spark Free Plan)
+     *  Leave apiKey empty ("") to use localStorage automatically.
+     *  Once filled in, Google Login & Firestore cloud sync turn on.
+     * ===================================================================== */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCGXqlcSkeeEYYq1qLxXMqVI329Wi4ny4c",
+      authDomain: "cadence-5d521.firebaseapp.com",
+      projectId: "cadence-5d521",
+      storageBucket: "cadence-5d521.firebasestorage.app",
+      messagingSenderId: "985532119695",
+      appId: "1:985532119695:web:31eac328c76e9b4f9c4efa"
+    };
+
+    const STORAGE_KEY = "cadence_v2_data";
+    const THEME_KEY = "cadence_v2_theme";
+    const LEGACY_KEY = "cadence_v1_data";
+    const FIREBASE_SDK_VER = "10.12.2";
+
+    // Monthly Level Color Progression (Jan -> Dec: cool lavender shifting warmer toward Dec / month-end)
+    const MONTH_PALETTES = [
+      { name: "Jan", label: "Early Start",  start: "#818cf8", end: "#a78bfa", glow: "rgba(129, 140, 248, 0.42)" },
+      { name: "Feb", label: "First Stride", start: "#8b5cf6", end: "#a78bfa", glow: "rgba(139, 92, 246, 0.42)" },
+      { name: "Mar", label: "Rising Pace",  start: "#9333ea", end: "#c084fc", glow: "rgba(147, 51, 234, 0.42)" },
+      { name: "Apr", label: "Steady Flow",  start: "#a855f7", end: "#c084fc", glow: "rgba(168, 85, 247, 0.44)" },
+      { name: "May", label: "Momentum",     start: "#a855f7", end: "#d8b4fe", glow: "rgba(192, 132, 252, 0.45)" },
+      { name: "Jun", label: "Mid-Year",     start: "#b44cf5", end: "#e879f9", glow: "rgba(217, 70, 239, 0.45)" },
+      { name: "Jul", label: "Deep Rhythm",  start: "#c026d3", end: "#e879f9", glow: "rgba(217, 70, 239, 0.46)" },
+      { name: "Aug", label: "High Heat",    start: "#d946ef", end: "#f0abfc", glow: "rgba(232, 121, 249, 0.46)" },
+      { name: "Sep", label: "Closing In",   start: "#db2777", end: "#f472b6", glow: "rgba(244, 114, 182, 0.46)" },
+      { name: "Oct", label: "Final Arc",    start: "#e11d48", end: "#fb7185", glow: "rgba(251, 113, 133, 0.48)" },
+      { name: "Nov", label: "Home Stretch", start: "#f43f5e", end: "#fb923c", glow: "rgba(251, 146, 60, 0.46)" },
+      { name: "Dec", label: "Year Finale",  start: "#fb7185", end: "#fbbf24", glow: "rgba(251, 191, 36, 0.50)" }
+    ];
+
+    const NORMAL_PRESETS = [
+      { id: "normal_lavender", name: "Lavender", start: "#8b5cf6", end: "#c084fc", glow: "rgba(168, 85, 247, 0.44)" },
+      { id: "normal_blue",     name: "Ocean",    start: "#3b82f6", end: "#38bdf8", glow: "rgba(56, 189, 248, 0.42)" },
+      { id: "normal_emerald",  name: "Emerald",  start: "#10b981", end: "#34d399", glow: "rgba(52, 211, 153, 0.42)" },
+      { id: "normal_amber",    name: "Amber",    start: "#f59e0b", end: "#fbbf24", glow: "rgba(251, 191, 36, 0.44)" },
+      { id: "normal_coral",    name: "Coral",    start: "#f43f5e", end: "#fb7185", glow: "rgba(251, 113, 133, 0.44)" },
+      { id: "normal_slate",    name: "Minimal",  start: "#94a3b8", end: "#e2e8f0", glow: "rgba(226, 232, 240, 0.28)" }
+    ];
+
+    let themePrefs = {
+      mode: "dynamic", // "dynamic" | "preset" | "custom"
+      presetId: "normal_lavender",
+      customStart: "#a855f7",
+      customEnd: "#e879f9",
+      minimalMode: false,
+      minimalTone: "light" // "light" | "dark"
+    };
+
+    let calModalMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let trendTimeframe = "days"; // "days" | "week" | "months"
+
+    // App State
+    let state = {
+      goals: [],
+      logs: {} // { "YYYY-MM-DD": { [goalId]: { done: true, category: "Focus", title: "...", at: "..." } } }
+    };
+
+    let activeTab = "today";
+    let selectedDate = toDateKey(new Date());
+    let progressMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let showArchived = false;
+    let selectedGoalIds = new Set();
+    let customDaysSelected = [1, 2, 3, 4, 5];
+
+    // Charts
+    let weeklyChart = null;
+    let monthlyTrendChart = null;
+
+    // Firebase runtime refs
+    let fb = {
+      enabled: false,
+      ready: false,
+      app: null,
+      auth: null,
+      db: null,
+      user: null,
+      mods: null,
+      unsubGoals: null,
+      unsubLogs: null
+    };
+
+    let confirmCallback = null;
+
+    /* -------------------- Color Helpers -------------------- */
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      const num = parseInt(clean, 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+    }
+
+    function mixHex(a, b, t) {
+      const [r1, g1, b1] = hexToRgb(a);
+      const [r2, g2, b2] = hexToRgb(b);
+      const r = Math.round(r1 + (r2 - r1) * t);
+      const g = Math.round(g1 + (g2 - g1) * t);
+      const bl = Math.round(b1 + (b2 - b1) * t);
+      return `rgb(${r}, ${g}, ${bl})`;
+    }
+
+    // Smooth color that shifts from month start -> next month color as month end approaches
+    function getMonthColor(monthIndex, dayProgress = 0) {
+      const p = MONTH_PALETTES[Math.max(0, Math.min(11, monthIndex))];
+      const next = MONTH_PALETTES[Math.min(11, monthIndex + 1)];
+      const t = Math.max(0, Math.min(1, dayProgress)) * 0.55;
+      return {
+        ...p,
+        startMix: mixHex(p.start, next.start, t),
+        endMix: mixHex(p.end, next.end, t)
+      };
+    }
+
+    function loadThemePrefs() {
+      try {
+        const raw = localStorage.getItem(THEME_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.mode) themePrefs = { ...themePrefs, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveThemePrefs() {
+      try {
+        localStorage.setItem(THEME_KEY, JSON.stringify(themePrefs));
+      } catch (e) {}
+    }
+
+    function getRgbaGlow(hex, alpha = 0.44) {
+      try {
+        const [r, g, b] = hexToRgb(hex);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      } catch (e) {
+        return "rgba(192, 132, 252, 0.42)";
+      }
+    }
+
+    function resolveActivePalette(dateObj = new Date()) {
+      const m = dateObj.getMonth();
+      const dim = new Date(dateObj.getFullYear(), m + 1, 0).getDate();
+      const dayFrac = (dateObj.getDate() - 1) / Math.max(1, dim - 1);
+      const seasonal = getMonthColor(m, dayFrac);
+
+      if (themePrefs.minimalMode) {
+        if (themePrefs.minimalTone === "dark") {
+          return { name: "Minimal", label: "Minimal Dark", startMix: "#a1a1aa", endMix: "#fafafa", glow: "rgba(255,255,255,0.08)", dayInMonth: dateObj.getDate(), daysInMonth: dim };
+        }
+        return { name: "Minimal", label: "Minimal Light", startMix: "#18181b", endMix: "#52525b", glow: "rgba(24,24,27,0.08)", dayInMonth: dateObj.getDate(), daysInMonth: dim };
+      }
+
+      if (themePrefs.mode === "preset") {
+        const normal = NORMAL_PRESETS.find(p => p.id === themePrefs.presetId);
+        if (normal) {
+          return { name: normal.name, label: `${normal.name} Theme`, startMix: normal.start, endMix: normal.end, glow: normal.glow, dayInMonth: dateObj.getDate(), daysInMonth: dim };
+        }
+        const mIdx = MONTH_PALETTES.findIndex(p => `month_${p.name.toLowerCase()}` === themePrefs.presetId);
+        if (mIdx !== -1) {
+          const mp = MONTH_PALETTES[mIdx];
+          return { name: mp.name, label: mp.label, startMix: mp.start, endMix: mp.end, glow: mp.glow, dayInMonth: dateObj.getDate(), daysInMonth: dim };
+        }
+      } else if (themePrefs.mode === "custom") {
+        const s = themePrefs.customStart || "#a855f7";
+        const e = themePrefs.customEnd || "#e879f9";
+        return { name: "Custom", label: "Custom Theme", startMix: s, endMix: e, glow: getRgbaGlow(e, 0.44), dayInMonth: dateObj.getDate(), daysInMonth: dim };
+      }
+
+      return { ...seasonal, dayInMonth: dateObj.getDate(), daysInMonth: dim };
+    }
+
+    function applySeasonalTheme(dateObj = new Date()) {
+      document.body.classList.toggle("minimal-mode", Boolean(themePrefs.minimalMode));
+      document.body.classList.toggle("minimal-light", Boolean(themePrefs.minimalMode && themePrefs.minimalTone !== "dark"));
+      document.body.classList.toggle("minimal-dark", Boolean(themePrefs.minimalMode && themePrefs.minimalTone === "dark"));
+      const c = resolveActivePalette(dateObj);
+      const root = document.documentElement.style;
+      root.setProperty("--level-start", c.startMix);
+      root.setProperty("--level-end", c.endMix);
+      root.setProperty("--level-glow", c.glow);
+
+      const stop1 = document.getElementById("ring-stop-1");
+      const stop2 = document.getElementById("ring-stop-2");
+      if (stop1) stop1.setAttribute("stop-color", c.startMix);
+      if (stop2) stop2.setAttribute("stop-color", c.endMix);
+
+      return c;
+    }
+
+    /* -------------------- Date Helpers -------------------- */
+    function toDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(key, delta) {
+      const dt = parseDateKey(key);
+      dt.setDate(dt.getDate() + delta);
+      return toDateKey(dt);
+    }
+
+    function formatShortDate(key) {
+      const todayKey = toDateKey(new Date());
+      if (key === todayKey) return "Today";
+      if (key === addDays(todayKey, -1)) return "Yesterday";
+      if (key === addDays(todayKey, 1)) return "Tomorrow";
+      return parseDateKey(key).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    }
+
+    function formatLongDate(key) {
+      return parseDateKey(key).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    }
+
+    function isGoalScheduledOn(goal, dateKey) {
+      if (!goal) return false;
+      if (goal.deleted && (!goal.deletedAt || dateKey >= goal.deletedAt)) return false;
+      if (goal.archived && (!goal.archivedAt || dateKey >= goal.archivedAt)) return false;
+      const dow = parseDateKey(dateKey).getDay();
+      if (goal.schedule === "weekdays") return dow >= 1 && dow <= 5;
+      if (goal.schedule === "weekends") return dow === 0 || dow === 6;
+      if (goal.schedule === "custom") return Array.isArray(goal.days) && goal.days.includes(dow);
+      return true;
+    }
+
+    function scheduleLabel(goal) {
+      if (goal.schedule === "weekdays") return "Weekdays";
+      if (goal.schedule === "weekends") return "Weekends";
+      if (goal.schedule === "custom") {
+        const names = { 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat", 0: "Sun" };
+        const ordered = [1, 2, 3, 4, 5, 6, 0].filter(d => (goal.days || []).includes(d));
+        return ordered.length ? ordered.map(d => names[d]).join(", ") : "Custom";
+      }
+      return "Every day";
+    }
+
+    /* -------------------- Seed Demo Data (includes last month!) -------------------- */
+    function buildDemoData() {
+      const today = toDateKey(new Date());
+      const created = addDays(today, -65);
+      const goals = [
+        { id: "g_focus", title: "Deep work session (60 min)", category: "Focus", schedule: "weekdays", days: [1,2,3,4,5], archived: false, archivedAt: null, createdAt: created },
+        { id: "g_move", title: "Workout or brisk walk", category: "Fitness", schedule: "daily", days: [0,1,2,3,4,5,6], archived: false, archivedAt: null, createdAt: created },
+        { id: "g_read", title: "Read 20 pages", category: "Learning", schedule: "daily", days: [0,1,2,3,4,5,6], archived: false, archivedAt: null, createdAt: created },
+        { id: "g_create", title: "Creative practice / sketch", category: "Creativity", schedule: "daily", days: [0,1,2,3,4,5,6], archived: false, archivedAt: null, createdAt: created },
+        { id: "g_budget", title: "Track daily spending", category: "Finance", schedule: "daily", days: [0,1,2,3,4,5,6], archived: false, archivedAt: null, createdAt: created }
+      ];
+
+      // Deterministic 45-day history so BOTH last month and this month show rich heatmaps & trend lines
+      const logs = {};
+      const pattern = [
+        [0,1,2,3,4], [0,1,2,4], [0,1,3,4], [1,2,3], [0,1,2,3,4], [1,2], [1,2,3,4],
+        [0,1,2,3], [0,1,2,4], [0,2,3,4], [0,1,2,3,4], [0,1,3], [1,2,3], [1,2,4],
+        [0,1,2,3,4], [0,1,2], [0,1,2,3,4], [1,2,3,4], [0,1,2,3], [1,2], [1,2,4]
+      ];
+      for (let i = 1; i <= 45; i++) {
+        const key = addDays(today, -i);
+        const picks = pattern[i % pattern.length];
+        const dayLog = {};
+        picks.forEach(idx => {
+          const g = goals[idx];
+          if (isGoalScheduledOn(g, key)) {
+            dayLog[g.id] = { done: true, category: g.category, title: g.title, at: `${key}T19:00:00.000Z` };
+          }
+        });
+        if (Object.keys(dayLog).length) logs[key] = dayLog;
+      }
+
+      // Today starts with 2 checked so the ring immediately glows
+      const todayLog = {};
+      [goals[1], goals[2]].forEach(g => {
+        if (isGoalScheduledOn(g, today)) {
+          todayLog[g.id] = { done: true, category: g.category, title: g.title, at: new Date().toISOString() };
+        }
+      });
+      logs[today] = todayLog;
+      return { goals, logs };
+    }
+
+    /* -------------------- Persistence -------------------- */
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.goals) && typeof parsed.logs === "object") {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function hasFirebaseConfig() {
+      return Boolean(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("YOUR_"));
+    }
+
+    /* -------------------- Stats Calculations -------------------- */
+    function getYearStats() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const isLeap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+      const totalDays = isLeap ? 366 : 365;
+      const startOfYear = new Date(year, 0, 1);
+      const todayMidnight = new Date(year, now.getMonth(), now.getDate());
+      const dayOfYear = Math.floor((todayMidnight - startOfYear) / 86400000) + 1;
+      const remainingDays = Math.max(0, totalDays - dayOfYear);
+      const endOfYear = new Date(year + 1, 0, 1);
+      const exactPct = Math.min(100, Math.max(0, ((now - startOfYear) / (endOfYear - startOfYear)) * 100));
+
+      const prefix = `${year}-`;
+      let loggedDays = 0;
+      for (const dk of Object.keys(state.logs)) {
+        if (dk.startsWith(prefix)) {
+          const dayObj = state.logs[dk] || {};
+          if (Object.values(dayObj).some(v => v && v.done)) loggedDays++;
+        }
+      }
+
+      return { year, isLeap, totalDays, dayOfYear, remainingDays, exactPct, loggedDays, now };
+    }
+
+    function getDayStats(dateKey) {
+      const dayLog = state.logs[dateKey] || {};
+      const scheduled = state.goals.filter(g => isGoalScheduledOn(g, dateKey));
+      const completedIds = new Set();
+
+      for (const gid of Object.keys(dayLog)) {
+        if (dayLog[gid] && dayLog[gid].done) completedIds.add(gid);
+      }
+
+      const scheduledCount = scheduled.length;
+      const doneScheduledCount = scheduled.filter(g => completedIds.has(g.id)).length;
+      const totalCompleted = completedIds.size;
+      const denom = scheduledCount || totalCompleted;
+      const pct = denom > 0 ? Math.min(100, Math.round(((scheduledCount ? doneScheduledCount : totalCompleted) / denom) * 100)) : 0;
+
+      return { scheduled, completedIds, scheduledCount, doneScheduledCount, totalCompleted, pct };
+    }
+
+    function getActiveDatesSet() {
+      const active = new Set();
+      for (const dateKey of Object.keys(state.logs)) {
+        const day = state.logs[dateKey] || {};
+        if (Object.values(day).some(v => v && v.done)) active.add(dateKey);
+      }
+      return active;
+    }
+
+    function getStreaks() {
+      const active = getActiveDatesSet();
+      const todayKey = toDateKey(new Date());
+
+      let current = 0;
+      let cursor = active.has(todayKey) ? todayKey : addDays(todayKey, -1);
+      while (active.has(cursor)) {
+        current++;
+        cursor = addDays(cursor, -1);
+      }
+
+      const sorted = Array.from(active).sort();
+      let best = 0;
+      let run = 0;
+      let prev = null;
+      for (const d of sorted) {
+        if (prev && addDays(prev, 1) === d) run++;
+        else run = 1;
+        if (run > best) best = run;
+        prev = d;
+      }
+
+      return { current, best };
+    }
+
+    /* -------------------- Toast & Modals -------------------- */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function openConfirm(title, desc, onOk, okLabel = "Confirm") {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-desc").textContent = desc;
+      document.getElementById("btn-confirm-ok").textContent = okLabel;
+      confirmCallback = onOk;
+      document.getElementById("confirm-modal").classList.remove("hidden");
+    }
+
+    function closeConfirm() {
+      document.getElementById("confirm-modal").classList.add("hidden");
+      confirmCallback = null;
+    }
+
+    /* -------------------- Cloud Sync Helpers -------------------- */
+    async function syncGoalToCloud(goal) {
+      if (!fb.user || !fb.db || !fb.mods) return;
+      const { doc, setDoc } = fb.mods;
+      try {
+        await setDoc(doc(fb.db, "users", fb.user.uid, "goals", goal.id), goal);
+      } catch (e) {
+        showToast("Cloud sync error saving goal");
+      }
+    }
+
+    async function syncLogToCloud(dateKey) {
+      if (!fb.user || !fb.db || !fb.mods) return;
+      const { doc, setDoc } = fb.mods;
+      try {
+        await setDoc(doc(fb.db, "users", fb.user.uid, "logs", dateKey), {
+          date: dateKey,
+          completions: state.logs[dateKey] || {}
+        });
+      } catch (e) {
+        showToast("Cloud sync error saving progress");
+      }
+    }
+
+    async function uploadAllStateToCloud(sourceState) {
+      if (!fb.user || !fb.db || !fb.mods) return;
+      const { doc, writeBatch } = fb.mods;
+      const batch = writeBatch(fb.db);
+      for (const g of sourceState.goals) {
+        batch.set(doc(fb.db, "users", fb.user.uid, "goals", g.id), g);
+      }
+      for (const dateKey of Object.keys(sourceState.logs)) {
+        batch.set(doc(fb.db, "users", fb.user.uid, "logs", dateKey), {
+          date: dateKey,
+          completions: sourceState.logs[dateKey] || {}
+        });
+      }
+      await batch.commit();
+    }
+
+    /* -------------------- Core Actions -------------------- */
+    async function toggleCompletion(goalId, dateKey) {
+      const goal = state.goals.find(g => g.id === goalId);
+      if (!goal) return;
+      if (!state.logs[dateKey]) state.logs[dateKey] = {};
+      const existing = state.logs[dateKey][goalId];
+      if (existing && existing.done) {
+        delete state.logs[dateKey][goalId];
+        if (Object.keys(state.logs[dateKey]).length === 0) {
+          delete state.logs[dateKey];
+        }
+      } else {
+        state.logs[dateKey][goalId] = {
+          done: true,
+          category: goal.category || "General",
+          title: goal.title,
+          at: new Date().toISOString()
+        };
+      }
+      saveLocal();
+      renderAll();
+      await syncLogToCloud(dateKey);
+    }
+
+    async function saveGoalFromModal(e) {
+      e.preventDefault();
+      const editId = document.getElementById("goal-edit-id").value.trim();
+      const title = document.getElementById("goal-title-input").value.trim();
+      const category = document.getElementById("goal-category-input").value.trim() || "General";
+      const schedule = document.getElementById("goal-schedule-select").value;
+      const days = schedule === "custom"
+        ? (customDaysSelected.length ? [...customDaysSelected] : [1,2,3,4,5])
+        : schedule === "weekdays" ? [1,2,3,4,5]
+        : schedule === "weekends" ? [0,6]
+        : [0,1,2,3,4,5,6];
+
+      if (!title) return;
+
+      let savedGoal = null;
+      if (editId) {
+        const idx = state.goals.findIndex(g => g.id === editId);
+        if (idx !== -1) {
+          state.goals[idx] = { ...state.goals[idx], title, category, schedule, days };
+          savedGoal = state.goals[idx];
+        }
+        showToast("Goal updated");
+      } else {
+        savedGoal = {
+          id: "g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title,
+          category,
+          schedule,
+          days,
+          archived: false,
+          archivedAt: null,
+          createdAt: toDateKey(new Date())
+        };
+        state.goals.unshift(savedGoal);
+        showToast("Goal added");
+      }
+
+      saveLocal();
+      closeGoalModal();
+      renderAll();
+      if (savedGoal) await syncGoalToCloud(savedGoal);
+    }
+
+    function openGoalModal(goal = null) {
+      const modal = document.getElementById("goal-modal");
+      document.getElementById("goal-modal-title").textContent = goal ? "Edit goal" : "New goal";
+      document.getElementById("goal-edit-id").value = goal ? goal.id : "";
+      document.getElementById("goal-title-input").value = goal ? goal.title : "";
+      document.getElementById("goal-category-input").value = goal ? goal.category : "Focus";
+      document.getElementById("goal-schedule-select").value = goal ? goal.schedule : "daily";
+      customDaysSelected = goal && Array.isArray(goal.days) ? [...goal.days] : [1, 2, 3, 4, 5];
+      updateCustomDayUI();
+      modal.classList.remove("hidden");
+      setTimeout(() => document.getElementById("goal-title-input").focus(), 40);
+    }
+
+    function closeGoalModal() {
+      document.getElementById("goal-modal").classList.add("hidden");
+    }
+
+    function updateCustomDayUI() {
+      const sched = document.getElementById("goal-schedule-select").value;
+      document.getElementById("custom-days-wrap").classList.toggle("hidden", sched !== "custom");
+      document.querySelectorAll(".day-chip").forEach(btn => {
+        const d = Number(btn.dataset.day);
+        const on = customDaysSelected.includes(d);
+        btn.className = "day-chip py-2 rounded-lg text-xs font-semibold border transition " + (
+          on ? "level-pill" : "border-white/10 bg-white/5 text-[#9e93b8]"
+        );
+      });
+    }
+
+    async function archiveGoal(goalId) {
+      const goal = state.goals.find(g => g.id === goalId);
+      if (!goal) return;
+      goal.archived = true;
+      goal.archivedAt = toDateKey(new Date());
+      saveLocal();
+      renderAll();
+      showToast("Goal archived (history kept)");
+      await syncGoalToCloud(goal);
+    }
+
+    async function restoreGoal(goalId) {
+      const goal = state.goals.find(g => g.id === goalId);
+      if (!goal) return;
+      goal.archived = false;
+      goal.archivedAt = null;
+      saveLocal();
+      renderAll();
+      showToast("Goal restored");
+      await syncGoalToCloud(goal);
+    }
+
+    async function deleteGoal(goalId) {
+      const goal = state.goals.find(g => g.id === goalId);
+      if (!goal) return;
+      // Soft-delete so past logs, completion history, heatmaps, and streaks NEVER change
+      goal.deleted = true;
+      goal.deletedAt = toDateKey(new Date());
+      goal.archived = true;
+      selectedGoalIds.delete(goalId);
+      saveLocal();
+      renderAll();
+      showToast("Goal deleted (past history kept)");
+      await syncGoalToCloud(goal);
+    }
+
+    async function bulkArchiveGoals(ids) {
+      const todayKey = toDateKey(new Date());
+      const targets = state.goals.filter(g => ids.includes(g.id) && !g.deleted && !g.archived);
+      for (const g of targets) {
+        g.archived = true;
+        g.archivedAt = todayKey;
+      }
+      selectedGoalIds.clear();
+      saveLocal();
+      renderAll();
+      showToast(`Archived ${targets.length} goal${targets.length === 1 ? "" : "s"}`);
+      for (const g of targets) await syncGoalToCloud(g);
+    }
+
+    async function bulkRestoreGoals(ids) {
+      const targets = state.goals.filter(g => ids.includes(g.id) && !g.deleted && g.archived);
+      for (const g of targets) {
+        g.archived = false;
+        g.archivedAt = null;
+      }
+      selectedGoalIds.clear();
+      saveLocal();
+      renderAll();
+      showToast(`Restored ${targets.length} goal${targets.length === 1 ? "" : "s"}`);
+      for (const g of targets) await syncGoalToCloud(g);
+    }
+
+    async function bulkDeleteGoals(ids) {
+      const todayKey = toDateKey(new Date());
+      const targets = state.goals.filter(g => ids.includes(g.id) && !g.deleted);
+      for (const g of targets) {
+        g.deleted = true;
+        g.deletedAt = todayKey;
+        g.archived = true;
+      }
+      selectedGoalIds.clear();
+      saveLocal();
+      renderAll();
+      showToast(`Deleted ${targets.length} goal${targets.length === 1 ? "" : "s"} (past history kept)`);
+      for (const g of targets) await syncGoalToCloud(g);
+    }
+
+    /* -------------------- Rendering: Common / Year / Sidebar -------------------- */
+    function renderYearAndSidebar() {
+      const y = getYearStats();
+      const theme = applySeasonalTheme(y.now);
+      const pctText = `${y.exactPct.toFixed(1)}%`;
+      const barWidth = `${Math.max(0.8, y.exactPct).toFixed(2)}%`;
+
+      document.getElementById("sidebar-level-text").textContent = `Day ${y.dayOfYear} / ${y.totalDays}`;
+      document.getElementById("sidebar-year-bar").style.width = barWidth;
+      document.getElementById("sidebar-season-label").textContent = `${theme.name} · ${theme.label}`;
+      document.getElementById("mobile-level-badge").textContent = `Day ${y.dayOfYear}`;
+
+      const pillText = document.getElementById("sync-status-text");
+      const mobileDot = document.getElementById("mobile-sync-dot");
+      if (fb.user) {
+        pillText.textContent = "Cloud synced";
+        mobileDot.textContent = "Synced";
+        mobileDot.className = "text-[11px] px-2.5 py-1 rounded-full level-pill";
+      } else {
+        pillText.textContent = fb.enabled ? "Signed out (local)" : "Local storage";
+        mobileDot.textContent = "Local";
+        mobileDot.className = "text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[#9e93b8]";
+      }
+
+      // Today hero year metrics
+      document.getElementById("stat-day-level").textContent = `Day ${y.dayOfYear}`;
+      document.getElementById("stat-days-left").textContent = `${y.remainingDays}d`;
+      document.getElementById("today-year-label").textContent = `${y.year} · Day ${y.dayOfYear} of ${y.totalDays}`;
+      document.getElementById("today-year-pct").textContent = pctText;
+      document.getElementById("today-year-bar").style.width = barWidth;
+      document.getElementById("today-month-label").textContent = `${theme.name} day ${theme.dayInMonth} / ${theme.daysInMonth}`;
+      document.getElementById("today-season-pill").textContent = theme.label;
+
+      // Progress full year card
+      document.getElementById("prog-year-heading").textContent = `${y.year} Year Progress${y.isLeap ? " (Leap year)" : ""}`;
+      const timeStr = y.now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+      const dateStr = y.now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      document.getElementById("prog-year-live-sub").textContent = `Live · ${dateStr} at ${timeStr}`;
+      document.getElementById("prog-year-pct-badge").textContent = `${pctText} elapsed`;
+      document.getElementById("prog-year-day").textContent = y.dayOfYear;
+      document.getElementById("prog-year-total").textContent = y.totalDays;
+      document.getElementById("prog-year-left").textContent = y.remainingDays;
+      document.getElementById("prog-year-logged").textContent = y.loggedDays;
+      document.getElementById("prog-year-exact-pct").textContent = pctText;
+      const pBar = document.getElementById("prog-year-bar");
+      pBar.style.width = barWidth;
+      if (themePrefs.mode === "dynamic") {
+        pBar.classList.add("year-spectrum");
+        pBar.classList.remove("level-bar");
+      } else {
+        pBar.classList.remove("year-spectrum");
+        pBar.classList.add("level-bar");
+      }
+    }
+
+    /* -------------------- Rendering: Screen 1 (Today) -------------------- */
+    function renderToday() {
+      const streaks = getStreaks();
+      const dayStats = getDayStats(selectedDate);
+
+      document.getElementById("btn-reset-day-label").textContent = formatShortDate(selectedDate);
+      document.getElementById("today-subtitle").textContent = formatLongDate(selectedDate);
+
+      const circumference = 2 * Math.PI * 50;
+      const offset = circumference - (dayStats.pct / 100) * circumference;
+      document.getElementById("completion-ring").style.strokeDashoffset = offset.toFixed(2);
+      document.getElementById("ring-percent").textContent = `${dayStats.pct}%`;
+      document.getElementById("ring-count").textContent = `${dayStats.doneScheduledCount} / ${dayStats.scheduledCount} done`;
+
+      let msg = "Ready to start";
+      if (dayStats.scheduledCount === 0) msg = "No goals scheduled";
+      else if (dayStats.pct === 100) msg = "All goals crushed";
+      else if (dayStats.pct >= 60) msg = "Strong momentum";
+      else if (dayStats.pct > 0) msg = "Keep it going";
+      document.getElementById("today-status-title").textContent = msg;
+      document.getElementById("today-done-sub").textContent =
+        `${dayStats.doneScheduledCount} completed ${selectedDate === toDateKey(new Date()) ? "today" : "this day"}`;
+
+      document.getElementById("stat-streak").textContent = `${streaks.current}d`;
+
+      const container = document.getElementById("today-task-list");
+      container.innerHTML = "";
+
+      if (dayStats.scheduled.length === 0) {
+        container.innerHTML = `
+          <div class="card-soft p-6 text-center">
+            <div class="text-sm font-medium text-white">No tasks scheduled for ${escapeHtml(formatShortDate(selectedDate))}</div>
+            <p class="text-xs text-[#9e93b8] mt-1">Add a goal or switch to another day.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const dayLog = state.logs[selectedDate] || {};
+      dayStats.scheduled.forEach(goal => {
+        const done = Boolean(dayLog[goal.id] && dayLog[goal.id].done);
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = `task-row w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-left ${
+          done
+            ? "bg-white/[0.045] border-white/[0.16]"
+            : "bg-white/[0.02] border-white/[0.06]"
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="check-box ${done ? "checked" : ""}">
+              ${done ? '<svg class="w-3.5 h-3.5 text-[#0e0817]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ""}
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm font-medium truncate ${done ? "line-through text-[#c7bddb]" : "text-white"}">${escapeHtml(goal.title)}</div>
+              <div class="flex items-center gap-2 mt-0.5 text-[11px] text-[#9e93b8]">
+                <span class="px-2 py-0.5 rounded-full bg-white/5 text-[#d8b4fe] border border-white/10">${escapeHtml(goal.category)}</span>
+                <span>${escapeHtml(scheduleLabel(goal))}</span>
+              </div>
+            </div>
+          </div>
+          <span class="text-xs font-semibold shrink-0 px-2.5 py-1 rounded-full ${
+            done ? "level-pill" : "bg-white/5 text-[#9e93b8]"
+          }">${done ? "Done" : "Pending"}</span>
+        `;
+        row.addEventListener("click", () => toggleCompletion(goal.id, selectedDate));
+        container.appendChild(row);
+      });
+    }
+
+    /* -------------------- Rendering: Screen 2 (Progress) -------------------- */
+    function renderProgress() {
+      const streaks = getStreaks();
+      const now = new Date();
+      const year = progressMonth.getFullYear();
+      const month = progressMonth.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const activeTheme = resolveActivePalette(new Date());
+      const useSeasonalMonth = !themePrefs.minimalMode && themePrefs.mode === "dynamic";
+      const monthPal = useSeasonalMonth
+        ? MONTH_PALETTES[month]
+        : { name: activeTheme.name, label: activeTheme.label, start: activeTheme.startMix, end: activeTheme.endMix, glow: activeTheme.glow };
+
+      const isThisMonth = year === now.getFullYear() && month === now.getMonth();
+      const lastMonthDt = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const isLastMonth = year === lastMonthDt.getFullYear() && month === lastMonthDt.getMonth();
+
+      document.getElementById("btn-jump-this-month").classList.toggle("active-chip", isThisMonth);
+      document.getElementById("btn-jump-last-month").classList.toggle("active-chip", isLastMonth);
+
+      const monthText = progressMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      document.getElementById("progress-month-label").textContent = progressMonth.toLocaleDateString(undefined, { month: "short", year: "numeric" });
+      document.getElementById("heatmap-heading").textContent = `Heatmap · ${monthText}`;
+      document.getElementById("trend-heading").textContent = `Monthly trend · ${monthText}`;
+      document.getElementById("trend-subtitle").textContent = `Daily completion % for ${monthText} (${monthPal.label} palette)`;
+
+      document.getElementById("prog-best-streak").textContent = `${streaks.best}d`;
+      document.getElementById("prog-curr-streak").textContent = `${streaks.current}d`;
+
+      let activeDays = 0;
+      let pctSum = 0;
+      let pctCount = 0;
+      const monthLabels = [];
+      const monthPctSeries = [];
+
+      const todayKey = toDateKey(now);
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const ds = getDayStats(key);
+        monthLabels.push(String(d));
+        monthPctSeries.push(ds.pct);
+        if (ds.totalCompleted > 0) activeDays++;
+        if (key <= todayKey && ds.scheduledCount > 0) {
+          pctSum += ds.pct;
+          pctCount++;
+        }
+      }
+
+      const monthRate = pctCount > 0 ? Math.round(pctSum / pctCount) : 0;
+      document.getElementById("prog-month-rate").textContent = `${monthRate}%`;
+      document.getElementById("prog-active-days").textContent = activeDays;
+      document.getElementById("trend-avg-badge").textContent = `Avg: ${monthRate}%`;
+
+      // Heatmap legend colored to the selected month's palette
+      const legend = document.getElementById("heatmap-legend");
+      legend.innerHTML = `
+        <span>Less</span>
+        <span class="w-2.5 h-2.5 rounded-sm heat-0"></span>
+        <span class="w-2.5 h-2.5 rounded-sm" style="background: color-mix(in srgb, ${monthPal.start} 30%, transparent);"></span>
+        <span class="w-2.5 h-2.5 rounded-sm" style="background: color-mix(in srgb, ${monthPal.start} 55%, transparent);"></span>
+        <span class="w-2.5 h-2.5 rounded-sm" style="background: color-mix(in srgb, ${monthPal.end} 78%, transparent);"></span>
+        <span class="w-2.5 h-2.5 rounded-sm" style="background: linear-gradient(135deg, ${monthPal.start}, ${monthPal.end});"></span>
+        <span>More</span>
+      `;
+
+      // Heatmap grid
+      const grid = document.getElementById("monthly-heatmap-grid");
+      grid.innerHTML = "";
+      const firstDow = (new Date(year, month, 1).getDay() + 6) % 7;
+      for (let i = 0; i < firstDow; i++) {
+        grid.appendChild(document.createElement("div"));
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const ds = getDayStats(key);
+        const dayRatio = (d - 1) / Math.max(1, daysInMonth - 1);
+        const col = useSeasonalMonth
+          ? getMonthColor(month, dayRatio)
+          : { startMix: activeTheme.startMix, endMix: activeTheme.endMix, glow: activeTheme.glow };
+
+        let bgStyle = "";
+        let textClass = "text-[#c7bddb]";
+        const isMinLight = themePrefs.minimalMode && themePrefs.minimalTone === "light";
+        if (ds.pct >= 90) {
+          bgStyle = isMinLight
+            ? `background: #18181b;`
+            : `background: linear-gradient(135deg, ${col.startMix}, ${col.endMix}); ${themePrefs.minimalMode ? "" : `box-shadow: 0 0 10px ${col.glow};`}`;
+          textClass = isMinLight ? "text-white font-bold" : "text-[#140a24] font-bold";
+        } else if (ds.pct >= 65) {
+          bgStyle = isMinLight
+            ? `background: #52525b;`
+            : `background: color-mix(in srgb, ${col.endMix} 70%, transparent);`;
+          textClass = isMinLight ? "text-white font-bold" : "text-[#140a24] font-bold";
+        } else if (ds.pct >= 35) {
+          bgStyle = `background: color-mix(in srgb, ${col.startMix} 48%, transparent);`;
+          textClass = "text-white font-semibold";
+        } else if (ds.totalCompleted > 0) {
+          bgStyle = `background: color-mix(in srgb, ${col.startMix} 26%, transparent);`;
+        }
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        const isToday = key === todayKey;
+        cell.className = `heatmap-cell ${ds.totalCompleted === 0 ? "heat-0" : ""} flex items-center justify-center text-[11px] font-medium ${textClass} ${isToday ? "ring-2 ring-white/80" : ""}`;
+        if (bgStyle) cell.setAttribute("style", bgStyle);
+        cell.textContent = d;
+
+        const showInfo = () => {
+          document.getElementById("heatmap-hover-info").textContent =
+            `${formatShortDate(key)}: ${ds.doneScheduledCount}/${ds.scheduledCount} done (${ds.pct}%)`;
+        };
+        cell.addEventListener("mouseenter", showInfo);
+        cell.addEventListener("click", () => {
+          showInfo();
+          selectedDate = key;
+          showToast(`Loaded ${formatShortDate(key)} in Today`);
+        });
+        grid.appendChild(cell);
+      }
+
+      // Weekly Bar Chart (last 7 days)
+      const weekLabels = [];
+      const weekPcts = [];
+      const weekCounts = [];
+      for (let i = 6; i >= 0; i--) {
+        const k = addDays(todayKey, -i);
+        const dt = parseDateKey(k);
+        const ds = getDayStats(k);
+        weekLabels.push(dt.toLocaleDateString(undefined, { weekday: "short" }));
+        weekPcts.push(ds.pct);
+        weekCounts.push(`${ds.doneScheduledCount}/${ds.scheduledCount}`);
+      }
+      const avgPct = Math.round(weekPcts.reduce((a, b) => a + b, 0) / 7);
+      document.getElementById("weekly-avg-badge").textContent = `${avgPct}% avg`;
+
+      const curPal = useSeasonalMonth
+        ? MONTH_PALETTES[now.getMonth()]
+        : { name: activeTheme.name, label: activeTheme.label, start: activeTheme.startMix, end: activeTheme.endMix, glow: activeTheme.glow };
+      renderWeeklyChart(weekLabels, weekPcts, weekCounts, curPal);
+
+      // Build timeframe-aware series for Performance Area Chart
+      const tfData = buildTrendSeries(trendTimeframe, year, month, daysInMonth, monthLabels, monthPctSeries, todayKey);
+      document.querySelectorAll(".tf-pill").forEach(btn => btn.classList.toggle("active", btn.dataset.tf === trendTimeframe));
+      const tfHeading = trendTimeframe === "days" ? `Days chart · ${monthText}` : trendTimeframe === "week" ? "Week chart" : "Months chart";
+      document.getElementById("trend-heading").textContent = tfHeading;
+      document.getElementById("trend-subtitle").textContent = tfData.subtitle;
+      document.getElementById("trend-avg-badge").textContent = `Avg: ${tfData.avg}%`;
+      renderTrendChart(tfData.labels, tfData.values, tfData.fullLabels, tfData.counts, monthPal);
+    }
+
+    function renderWeeklyChart(labels, pcts, counts, pal) {
+      const ctx = document.getElementById("weekly-bar-chart").getContext("2d");
+      if (weeklyChart) weeklyChart.destroy();
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 240);
+      grad.addColorStop(0, pal.end || "#c084fc");
+      grad.addColorStop(1, pal.start || "#8b5cf6");
+
+      weeklyChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "Completion %",
+            data: pcts,
+            backgroundColor: grad,
+            borderRadius: 10,
+            borderSkipped: false,
+            maxBarThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#1b142c",
+              borderColor: pal.end,
+              borderWidth: 1,
+              titleColor: "#f5f3ff",
+              bodyColor: "#e9d5ff",
+              padding: 10,
+              callbacks: {
+                label: (c) => `${c.raw}% complete (${counts[c.dataIndex]} goals)`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: themePrefs.minimalMode && themePrefs.minimalTone === "light" ? "rgba(24,24,27,0.08)" : "rgba(255,255,255,0.05)" },
+              ticks: { color: themePrefs.minimalMode && themePrefs.minimalTone === "light" ? "#71717a" : "#9e93b8", font: { size: 11 }, callback: v => v + "%" }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: themePrefs.minimalMode && themePrefs.minimalTone === "light" ? "#52525b" : "#c7bddb", font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    function colorToRgb(color) {
+      if (!color) return [192, 132, 252];
+      if (color.startsWith("rgb")) {
+        const m = color.match(/\d+/g);
+        if (m && m.length >= 3) return [Number(m[0]), Number(m[1]), Number(m[2])];
+      }
+      if (color.startsWith("#")) return hexToRgb(color);
+      return [192, 132, 252];
+    }
+
+    function buildTrendSeries(tf, year, month, daysInMonth, monthLabels, monthPctSeries, todayKey) {
+      if (tf === "days") {
+        const fullLabels = monthLabels.map(d => {
+          const dt = new Date(year, month, Number(d));
+          return dt.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+        });
+        const counts = monthLabels.map(d => {
+          const k = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const ds = getDayStats(k);
+          return `${ds.doneScheduledCount}/${ds.scheduledCount} goals`;
+        });
+        const valid = [];
+        monthLabels.forEach((d, i) => {
+          const k = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          if (k <= todayKey) valid.push(monthPctSeries[i]);
+        });
+        const avg = valid.length ? Math.round(valid.reduce((a, b) => a + b, 0) / valid.length) : 0;
+        return {
+          labels: monthLabels,
+          values: monthPctSeries,
+          fullLabels,
+          counts,
+          avg,
+          subtitle: "Daily completion performance · Hover or tap for details"
+        };
+      }
+
+      if (tf === "week") {
+        const labels = [], values = [], fullLabels = [], counts = [];
+        for (let i = 6; i >= 0; i--) {
+          const k = addDays(todayKey, -i);
+          const dt = parseDateKey(k);
+          const ds = getDayStats(k);
+          labels.push(dt.toLocaleDateString(undefined, { weekday: "short" }));
+          fullLabels.push(dt.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }));
+          values.push(ds.pct);
+          counts.push(`${ds.doneScheduledCount}/${ds.scheduledCount} goals`);
+        }
+        const avg = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+        return { labels, values, fullLabels, counts, avg, subtitle: "Last 7 days completion performance" };
+      }
+
+      // months: Jan -> Dec or last 12 months
+      const now = parseDateKey(todayKey);
+      const labels = [], values = [], fullLabels = [], counts = [];
+      for (let i = 11; i >= 0; i--) {
+        const mDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const y = mDate.getFullYear();
+        const m = mDate.getMonth();
+        const dim = new Date(y, m + 1, 0).getDate();
+        let sum = 0, cnt = 0, doneTotal = 0;
+        for (let d = 1; d <= dim; d++) {
+          const k = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          if (k > todayKey) break;
+          const ds = getDayStats(k);
+          if (ds.scheduledCount > 0 || ds.totalCompleted > 0) {
+            sum += ds.pct;
+            cnt++;
+          }
+          doneTotal += ds.totalCompleted;
+        }
+        labels.push(mDate.toLocaleDateString(undefined, { month: "short" }));
+        fullLabels.push(mDate.toLocaleDateString(undefined, { month: "long", year: "numeric" }));
+        values.push(cnt > 0 ? Math.round(sum / cnt) : 0);
+        counts.push(`${doneTotal} check-ins`);
+      }
+      const nonZero = values.filter(v => v > 0);
+      const avg = nonZero.length ? Math.round(nonZero.reduce((a, b) => a + b, 0) / nonZero.length) : 0;
+      return { labels, values, fullLabels, counts, avg, subtitle: "Monthly average completion over the last 12 months" };
+    }
+
+    function renderTrendChart(labels, pctSeries, fullLabels, counts, pal) {
+      const ctx = document.getElementById("monthly-trend-chart").getContext("2d");
+      if (monthlyTrendChart) monthlyTrendChart.destroy();
+
+      const [r, g, b] = colorToRgb(pal.end);
+      const [sr, sg, sb] = colorToRgb(pal.start);
+
+      const areaGrad = ctx.createLinearGradient(0, 0, 0, 250);
+      areaGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.34)`);
+      areaGrad.addColorStop(0.55, `rgba(${sr}, ${sg}, ${sb}, 0.14)`);
+      areaGrad.addColorStop(1, `rgba(${sr}, ${sg}, ${sb}, 0.0)`);
+
+      const softLineColor = themePrefs.minimalMode && themePrefs.minimalTone === "light" ? "#18181b" : `rgba(${Math.min(255, r + 40)}, ${Math.min(255, g + 40)}, ${Math.min(255, b + 40)}, 0.92)`;
+
+      // Custom plugin: dashed vertical crosshair + glowing hover dot matching reference
+      const crosshairPlugin = {
+        id: "cadenceCrosshair",
+        afterDatasetsDraw(chart) {
+          const active = chart.tooltip && chart.tooltip.getActiveElements ? chart.tooltip.getActiveElements() : [];
+          if (!active || !active.length) return;
+          const pt = active[0].element;
+          const { ctx: c, chartArea: area } = chart;
+          c.save();
+          // Vertical dashed guide line
+          c.beginPath();
+          c.setLineDash([4, 5]);
+          c.strokeStyle = themePrefs.minimalMode && themePrefs.minimalTone === "light" ? "rgba(24, 24, 27, 0.32)" : "rgba(255, 255, 255, 0.34)";
+          c.lineWidth = 1.25;
+          c.moveTo(pt.x, pt.y + 8);
+          c.lineTo(pt.x, area.bottom);
+          c.stroke();
+          c.setLineDash([]);
+
+          // Outer glow ring
+          c.beginPath();
+          c.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+          c.fillStyle = `rgba(${r}, ${g}, ${b}, 0.28)`;
+          c.fill();
+
+          // Bright glowing core dot
+          c.beginPath();
+          c.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+          c.fillStyle = themePrefs.minimalMode && themePrefs.minimalTone === "light" ? "#18181b" : "#ffffff";
+          c.shadowColor = themePrefs.minimalMode ? "transparent" : `rgba(${r}, ${g}, ${b}, 0.95)`;
+          c.shadowBlur = themePrefs.minimalMode ? 0 : 16;
+          c.fill();
+          c.restore();
+        }
+      };
+
+      monthlyTrendChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Completion %",
+            data: pctSeries,
+            borderColor: softLineColor,
+            backgroundColor: areaGrad,
+            borderWidth: 2.2,
+            fill: true,
+            tension: 0.42,
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            pointHitRadius: 18
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: "index",
+            intersect: false
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: themePrefs.minimalMode && themePrefs.minimalTone === "light" ? "#18181b" : "rgba(23, 18, 34, 0.95)",
+              borderColor: themePrefs.minimalMode && themePrefs.minimalTone === "light" ? "#18181b" : "rgba(255, 255, 255, 0.12)",
+              borderWidth: 1,
+              cornerRadius: 12,
+              padding: 12,
+              displayColors: false,
+              titleColor: "#d4d4d8",
+              titleFont: { size: 11, weight: "500" },
+              bodyColor: "#ffffff",
+              bodyFont: { size: 14, weight: "700" },
+              callbacks: {
+                title: (items) => fullLabels[items[0].dataIndex] || items[0].label,
+                label: (c) => {
+                  const idx = c.dataIndex;
+                  const prev = idx > 0 ? pctSeries[idx - 1] : c.raw;
+                  const diff = c.raw - prev;
+                  const sign = diff > 0 ? `+${diff}%` : `${diff}%`;
+                  return `${c.raw}%   ${sign}  (${counts[idx] || ""})`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              border: { display: false },
+              grid: { color: themePrefs.minimalMode && themePrefs.minimalTone === "light" ? "rgba(24,24,27,0.08)" : "rgba(255, 255, 255, 0.06)" },
+              ticks: { color: themePrefs.minimalMode && themePrefs.minimalTone === "light" ? "#71717a" : "#9e93b8", font: { size: 11 }, stepSize: 25, callback: v => v + "%" }
+            },
+            x: {
+              border: { display: false },
+              grid: { display: false },
+              ticks: { color: themePrefs.minimalMode && themePrefs.minimalTone === "light" ? "#52525b" : "#9e93b8", font: { size: 11 }, maxTicksLimit: 12 }
+            }
+          }
+        },
+        plugins: [crosshairPlugin]
+      });
+    }
+
+    /* -------------------- Rendering: Screen 3 (Goals) -------------------- */
+    function renderGoals() {
+      const catStats = {};
+      const todayKey = toDateKey(new Date());
+      for (const g of state.goals) {
+        if (!g.deleted && !catStats[g.category]) catStats[g.category] = { scheduled: 0, done: 0 };
+      }
+
+      for (let i = 0; i < 30; i++) {
+        const k = addDays(todayKey, -i);
+        const dayLog = state.logs[k] || {};
+        for (const g of state.goals) {
+          if (isGoalScheduledOn(g, k)) {
+            if (!catStats[g.category]) catStats[g.category] = { scheduled: 0, done: 0 };
+            catStats[g.category].scheduled++;
+            if (dayLog[g.id] && dayLog[g.id].done) catStats[g.category].done++;
+          }
+        }
+      }
+
+      const catWrap = document.getElementById("category-progress-list");
+      catWrap.innerHTML = "";
+      const cats = Object.keys(catStats).sort();
+      if (cats.length === 0) {
+        catWrap.innerHTML = `<div class="text-xs text-[#9e93b8]">No categories yet. Add your first goal to see category progress.</div>`;
+      } else {
+        cats.forEach(cat => {
+          const s = catStats[cat];
+          const pct = s.scheduled > 0 ? Math.min(100, Math.round((s.done / s.scheduled) * 100)) : 0;
+          const card = document.createElement("div");
+          card.className = "card-soft p-3.5";
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="font-semibold text-white">${escapeHtml(cat)}</span>
+              <span class="font-semibold" style="color: var(--level-end);">${pct}%</span>
+            </div>
+            <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full level-bar rounded-full transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+            <div class="text-[11px] text-[#9e93b8] mt-1.5">${s.done} of ${s.scheduled} scheduled check-ins</div>
+          `;
+          catWrap.appendChild(card);
+        });
+      }
+
+      const filtered = state.goals.filter(g => !g.deleted && (showArchived ? g.archived : !g.archived));
+      document.getElementById("goals-list-heading").textContent = showArchived ? "Archived goals" : "Active goals";
+      document.getElementById("toggle-archived-label").textContent = showArchived ? "Show active" : "Show archived";
+      document.getElementById("goals-count-pill").textContent = `${filtered.length} ${filtered.length === 1 ? "goal" : "goals"}`;
+
+      const list = document.getElementById("goals-list");
+      list.innerHTML = "";
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="card-soft p-6 text-center text-xs text-[#9e93b8]">
+            ${showArchived ? "No archived goals yet." : "No active goals yet. Click \"New goal\" to create one."}
+          </div>
+        `;
+        return;
+      }
+
+      // Sync Select All & Bulk Action Bar
+      const visibleIds = filtered.map(g => g.id);
+      selectedGoalIds = new Set([...selectedGoalIds].filter(id => visibleIds.includes(id)));
+      const allSelected = visibleIds.length > 0 && visibleIds.every(id => selectedGoalIds.has(id));
+      document.getElementById("select-all-label").textContent = allSelected ? "Deselect all" : "Select all";
+      const bulkBar = document.getElementById("bulk-actions-bar");
+      const bulkArch = document.getElementById("btn-bulk-archive");
+      const bulkRes = document.getElementById("btn-bulk-restore");
+      if (selectedGoalIds.size > 0) {
+        bulkBar.classList.remove("hidden");
+        bulkArch.classList.toggle("hidden", showArchived);
+        bulkRes.classList.toggle("hidden", !showArchived);
+        document.getElementById("btn-bulk-delete").textContent = `Delete (${selectedGoalIds.size})`;
+      } else {
+        bulkBar.classList.add("hidden");
+      }
+
+      filtered.forEach(g => {
+        const checked = selectedGoalIds.has(g.id);
+        const item = document.createElement("div");
+        item.className = `card-soft p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${checked ? "ring-1 ring-white/40" : ""}`;
+        item.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" data-action="select" class="check-box ${checked ? "checked" : ""}" aria-label="Select goal">
+              ${checked ? '<svg class="w-3.5 h-3.5 text-[#0e0817]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ""}
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-semibold text-white truncate">${escapeHtml(g.title)}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-[#e9d5ff]">${escapeHtml(g.category)}</span>
+              </div>
+              <div class="text-[11px] text-[#9e93b8] mt-1">${escapeHtml(scheduleLabel(g))}${g.archived && g.archivedAt ? ` · Archived ${escapeHtml(g.archivedAt)}` : ""}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <button data-action="edit" class="ghost-btn text-xs px-3 py-1.5 rounded-lg flex items-center gap-1">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              <span>Edit</span>
+            </button>
+            ${g.archived
+              ? `<button data-action="restore" class="purple-btn text-xs px-3 py-1.5 rounded-lg">Restore</button>`
+              : `<button data-action="archive" class="ghost-btn text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 text-amber-200 border-amber-400/20 hover:bg-amber-500/10">
+                  <i data-lucide="archive" class="w-3.5 h-3.5"></i>
+                  <span>Archive</span>
+                </button>`
+            }
+            <button data-action="delete" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 transition flex items-center gap-1" title="Delete goal">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+        item.querySelector('[data-action="select"]').addEventListener("click", () => {
+          if (selectedGoalIds.has(g.id)) selectedGoalIds.delete(g.id);
+          else selectedGoalIds.add(g.id);
+          renderGoals();
+          if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
+        });
+        item.querySelector('[data-action="edit"]').addEventListener("click", () => openGoalModal(g));
+        const archBtn = item.querySelector('[data-action="archive"]');
+        if (archBtn) {
+          archBtn.addEventListener("click", () => {
+            openConfirm(
+              "Archive this goal?",
+              `"${g.title}" will be removed from Today's checklist. All past completion history and heatmap records stay intact.`,
+              () => archiveGoal(g.id),
+              "Archive"
+            );
+          });
+        }
+        const resBtn = item.querySelector('[data-action="restore"]');
+        if (resBtn) resBtn.addEventListener("click", () => restoreGoal(g.id));
+        item.querySelector('[data-action="delete"]').addEventListener("click", () => {
+          openConfirm(
+            "Delete this goal?",
+            `"${g.title}" will be deleted from Today and future days. Past completed history will NOT be changed.`,
+            () => deleteGoal(g.id),
+            "Delete"
+          );
+        });
+        list.appendChild(item);
+      });
+    }
+
+    /* -------------------- Rendering: Screen 4 (Settings) -------------------- */
+    function renderSettings() {
+      const title = document.getElementById("account-title");
+      const sub = document.getElementById("account-subtitle");
+      const loginForm = document.getElementById("email-login-form");
+      const logoutBtn = document.getElementById("btn-google-logout");
+      const avatar = document.getElementById("user-avatar");
+      const note = document.getElementById("firebase-config-note");
+      const errBox = document.getElementById("login-error-msg");
+
+      if (fb.user) {
+        title.textContent = fb.user.displayName || fb.user.email || "Signed in";
+        sub.textContent = fb.user.email || "Synced with Firestore";
+        if (loginForm) loginForm.classList.add("hidden");
+        if (errBox) errBox.classList.add("hidden");
+        logoutBtn.classList.remove("hidden");
+        if (fb.user.photoURL) {
+          avatar.innerHTML = `<img src="${escapeHtml(fb.user.photoURL)}" alt="Avatar" class="w-full h-full object-cover" />`;
+        } else {
+          avatar.textContent = (fb.user.displayName || fb.user.email || "U")[0].toUpperCase();
+        }
+        note.textContent = "Connected to Firebase. Your goals and logs sync automatically across all devices.";
+      } else if (fb.enabled) {
+        title.textContent = "Sign in to sync";
+        sub.textContent = "Enter your email and password to access your cloud goals.";
+        if (loginForm) loginForm.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
+        avatar.innerHTML = '<i data-lucide="user" class="w-5 h-5"></i>';
+        note.textContent = "Firebase ready. Use your Email/Password account to sign in on any device—no Google popup required.";
+      } else {
+        title.textContent = "Local Preview Mode";
+        sub.textContent = "Saving to browser localStorage until Firebase config is added.";
+        if (loginForm) loginForm.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
+        avatar.innerHTML = '<i data-lucide="user" class="w-5 h-5"></i>';
+        note.innerHTML = 'To enable login and Firestore sync, paste your Firebase project config into <code class="text-purple-200 bg-white/10 px-1.5 py-0.5 rounded">FIREBASE_CONFIG</code> at the top of this file\'s script.';
+      }
+
+      // 12-month color swatches
+      const row = document.getElementById("month-swatch-row");
+      const curM = new Date().getMonth();
+      row.innerHTML = MONTH_PALETTES.map((p, idx) => `
+        <div class="rounded-lg p-1.5 text-center border ${idx === curM ? "border-white/80" : "border-white/5"}" style="background: linear-gradient(135deg, ${p.start}, ${p.end});">
+          <div class="text-[10px] font-bold text-[#140a24]">${p.name}</div>
+        </div>
+      `).join("");
+
+      renderThemeControls();
+    }
+
+    function renderThemeControls() {
+      const mToggle = document.getElementById("btn-toggle-minimal");
+      if (mToggle) {
+        mToggle.classList.toggle("on", Boolean(themePrefs.minimalMode));
+        mToggle.setAttribute("aria-checked", String(Boolean(themePrefs.minimalMode)));
+      }
+      document.querySelectorAll(".minimal-tone-btn").forEach(btn => {
+        const active = btn.dataset.minimalTone === (themePrefs.minimalTone || "light");
+        btn.classList.toggle("active-chip", active);
+      });
+      const summaryBadge = document.getElementById("settings-color-summary-badge");
+      if (summaryBadge) {
+        summaryBadge.textContent = themePrefs.minimalMode
+          ? (themePrefs.minimalTone === "dark" ? "Minimal Dark" : "Minimal Light")
+          : (themePrefs.mode === "dynamic" ? "Dynamic" : themePrefs.mode === "preset" ? "Preset" : "Custom");
+      }
+      const modeBadge = document.getElementById("theme-mode-badge");
+      if (modeBadge) {
+        modeBadge.textContent = themePrefs.mode === "dynamic" ? "Dynamic" : themePrefs.mode === "preset" ? "Preset" : "Custom";
+      }
+      document.querySelectorAll(".theme-mode-btn").forEach(btn => {
+        btn.classList.toggle("active-chip", btn.dataset.themeMode === themePrefs.mode);
+      });
+
+      const normalGrid = document.getElementById("normal-preset-grid");
+      if (normalGrid) {
+        normalGrid.innerHTML = "";
+        NORMAL_PRESETS.forEach(p => {
+          const active = themePrefs.mode === "preset" && themePrefs.presetId === p.id;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `rounded-xl p-2 text-center border transition hover:scale-[1.03] ${active ? "border-white ring-2 ring-white/70" : "border-white/10"}`;
+          b.style.background = `linear-gradient(135deg, ${p.start}, ${p.end})`;
+          b.innerHTML = `<span class="text-[11px] font-bold text-[#0e0817]">${p.name}</span>`;
+          b.addEventListener("click", () => {
+            themePrefs.mode = "preset";
+            themePrefs.presetId = p.id;
+            saveThemePrefs();
+            renderAll();
+            showToast(`Theme set to ${p.name}`);
+          });
+          normalGrid.appendChild(b);
+        });
+      }
+
+      const seasonalGrid = document.getElementById("seasonal-preset-grid");
+      if (seasonalGrid) {
+        seasonalGrid.innerHTML = "";
+        MONTH_PALETTES.forEach(p => {
+          const pid = `month_${p.name.toLowerCase()}`;
+          const active = themePrefs.mode === "preset" && themePrefs.presetId === pid;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `rounded-xl py-2 px-1 text-center border transition hover:scale-[1.03] ${active ? "border-white ring-2 ring-white/70" : "border-white/10"}`;
+          b.style.background = `linear-gradient(135deg, ${p.start}, ${p.end})`;
+          b.innerHTML = `<span class="text-[10px] font-bold text-[#140a24]">${p.name}</span>`;
+          b.addEventListener("click", () => {
+            themePrefs.mode = "preset";
+            themePrefs.presetId = pid;
+            saveThemePrefs();
+            renderAll();
+            showToast(`Theme set to ${p.name} (${p.label})`);
+          });
+          seasonalGrid.appendChild(b);
+        });
+      }
+
+      const cs = document.getElementById("custom-color-start");
+      const ce = document.getElementById("custom-color-end");
+      if (cs && ce) {
+        cs.value = themePrefs.customStart || "#a855f7";
+        ce.value = themePrefs.customEnd || "#e879f9";
+        document.getElementById("custom-color-start-hex").textContent = cs.value;
+        document.getElementById("custom-color-end-hex").textContent = ce.value;
+        document.getElementById("custom-color-preview").style.background = `linear-gradient(90deg, ${cs.value}, ${ce.value})`;
+      }
+    }
+
+    function openDatePickerModal() {
+      const dt = parseDateKey(selectedDate);
+      calModalMonth = new Date(dt.getFullYear(), dt.getMonth(), 1);
+      renderDatePickerModal();
+      document.getElementById("date-picker-modal").classList.remove("hidden");
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
+    }
+
+    function closeDatePickerModal() {
+      document.getElementById("date-picker-modal").classList.add("hidden");
+    }
+
+    function renderDatePickerModal() {
+      const year = calModalMonth.getFullYear();
+      const month = calModalMonth.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayKey = toDateKey(new Date());
+
+      document.getElementById("cal-modal-month-label").textContent = calModalMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+
+      const grid = document.getElementById("cal-modal-grid");
+      grid.innerHTML = "";
+      const firstDow = (new Date(year, month, 1).getDay() + 6) % 7;
+      for (let i = 0; i < firstDow; i++) {
+        grid.appendChild(document.createElement("div"));
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const ds = getDayStats(key);
+        const isSelected = key === selectedDate;
+        const isToday = key === todayKey;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `aspect-square rounded-xl flex flex-col items-center justify-center text-xs font-medium transition border ${
+          isSelected
+            ? "level-gradient text-[#0e0817] font-bold border-transparent shadow-lg"
+            : isToday
+              ? "border-white/70 bg-white/10 text-white font-bold"
+              : "border-white/5 bg-white/[0.025] text-[#d8cfe8] hover:bg-white/10"
+        }`;
+        const dotColor = isSelected ? "#0e0817" : "var(--level-end)";
+        btn.innerHTML = `<span>${d}</span>${ds.totalCompleted > 0 ? `<span class="w-1 h-1 rounded-full mt-0.5" style="background:${dotColor};"></span>` : '<span class="w-1 h-1 mt-0.5"></span>'}`;
+        btn.addEventListener("click", () => {
+          selectedDate = key;
+          closeDatePickerModal();
+          renderToday();
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderAll() {
+      renderYearAndSidebar();
+      renderToday();
+      renderProgress();
+      renderGoals();
+      renderSettings();
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    /* -------------------- Navigation -------------------- */
+    function switchTab(tab) {
+      activeTab = tab;
+      ["today", "progress", "goals", "settings"].forEach(name => {
+        document.getElementById(`view-${name}`).classList.toggle("hidden", name !== tab);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      if (tab === "settings") {
+        document.getElementById("settings-main-view").classList.remove("hidden");
+        document.getElementById("settings-colors-view").classList.add("hidden");
+      }
+      renderAll();
+    }
+
+    /* -------------------- Export / Import JSON & CSV -------------------- */
+    function downloadBlob(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const payload = { app: "cadence", version: 2, exportedAt: new Date().toISOString(), ...state };
+      downloadBlob(JSON.stringify(payload, null, 2), `cadence-backup-${toDateKey(new Date())}.json`, "application/json");
+      showToast("Exported JSON backup");
+    }
+
+    function csvEscape(v) {
+      const s = String(v == null ? "" : v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function exportCSV() {
+      const rows = [["date", "goalId", "title", "category", "done", "schedule", "archived", "days"]];
+      const sortedDates = Object.keys(state.logs).sort();
+      for (const dateKey of sortedDates) {
+        const day = state.logs[dateKey] || {};
+        for (const gid of Object.keys(day)) {
+          const entry = day[gid];
+          const g = state.goals.find(x => x.id === gid);
+          rows.push([
+            dateKey,
+            gid,
+            entry.title || (g ? g.title : ""),
+            entry.category || (g ? g.category : ""),
+            entry.done ? "true" : "false",
+            g ? g.schedule : "daily",
+            g && g.archived ? "true" : "false",
+            g && Array.isArray(g.days) ? g.days.join("|") : "0|1|2|3|4|5|6"
+          ]);
+        }
+      }
+      for (const g of state.goals) {
+        const hasLog = sortedDates.some(d => state.logs[d] && state.logs[d][g.id]);
+        if (!hasLog) {
+          rows.push(["", g.id, g.title, g.category, "false", g.schedule, g.archived ? "true" : "false", (g.days || []).join("|")]);
+        }
+      }
+      const csv = rows.map(r => r.map(csvEscape).join(",")).join("\n");
+      downloadBlob(csv, `cadence-data-${toDateKey(new Date())}.csv`, "text/csv;charset=utf-8");
+      showToast("Exported CSV file");
+    }
+
+    function parseCSVLine(line) {
+      const out = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQuotes) {
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ",") { out.push(cur); cur = ""; }
+          else cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+
+    function handleImportJSON(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const cleaned = String(reader.result).replace(/^\uFEFF/, "").trim();
+          const data = JSON.parse(cleaned);
+          if (!Array.isArray(data.goals) || !data.logs || typeof data.logs !== "object") {
+            showToast("Invalid JSON backup format");
+            return;
+          }
+          state = { goals: data.goals, logs: data.logs };
+          saveLocal();
+          renderAll();
+          if (fb.user) await uploadAllStateToCloud(state);
+          const dayCount = Object.keys(state.logs).length;
+          const msg = `Imported ${state.goals.length} goals and ${dayCount} days from JSON`;
+          document.getElementById("backup-last-status").textContent = msg;
+          showToast(msg);
+        } catch (e) {
+          showToast("Could not read JSON file");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function handleImportCSV(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const lines = String(reader.result).replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim().length > 0);
+          if (lines.length < 2) {
+            showToast("CSV file is empty");
+            return;
+          }
+          const headers = parseCSVLine(lines[0]).map(h => h.trim().toLowerCase());
+          const idx = name => headers.indexOf(name);
+          const goalsMap = {};
+          const logs = {};
+
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCSVLine(lines[i]);
+            const gid = cols[idx("goalid")] || `g_imp_${i}`;
+            const title = cols[idx("title")] || "Untitled Goal";
+            const category = cols[idx("category")] || "General";
+            const dateKey = (cols[idx("date")] || "").trim();
+            const done = String(cols[idx("done")]).toLowerCase() === "true";
+            const schedule = cols[idx("schedule")] || "daily";
+            const archived = String(cols[idx("archived")]).toLowerCase() === "true";
+            const daysRaw = cols[idx("days")] || "";
+            const days = daysRaw ? daysRaw.split("|").map(Number).filter(n => !isNaN(n)) : [0,1,2,3,4,5,6];
+
+            if (!goalsMap[gid]) {
+              goalsMap[gid] = { id: gid, title, category, schedule, days, archived, archivedAt: archived ? toDateKey(new Date()) : null, createdAt: toDateKey(new Date()) };
+            }
+            if (dateKey && /^\d{4}-\d{2}-\d{2}$/.test(dateKey) && done) {
+              if (!logs[dateKey]) logs[dateKey] = {};
+              logs[dateKey][gid] = { done: true, category, title, at: new Date().toISOString() };
+            }
+          }
+
+          state = { goals: Object.values(goalsMap), logs };
+          saveLocal();
+          renderAll();
+          if (fb.user) await uploadAllStateToCloud(state);
+          const dayCount = Object.keys(state.logs).length;
+          const msg = `Imported ${state.goals.length} goals and ${dayCount} days from CSV`;
+          document.getElementById("backup-last-status").textContent = msg;
+          showToast(msg);
+        } catch (e) {
+          showToast("Could not parse CSV file");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* -------------------- Firebase Auth & Firestore -------------------- */
+    async function initFirebaseIfConfigured() {
+      if (!hasFirebaseConfig()) {
+        fb.enabled = false;
+        renderSettings();
+        return;
+      }
+      fb.enabled = true;
+      try {
+        const appMod = await import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VER}/firebase-app.js`);
+        const authMod = await import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VER}/firebase-auth.js`);
+        const fsMod = await import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VER}/firebase-firestore.js`);
+
+        fb.app = appMod.initializeApp(FIREBASE_CONFIG);
+        fb.auth = authMod.getAuth(fb.app);
+        fb.db = fsMod.getFirestore(fb.app);
+        fb.mods = { ...authMod, ...fsMod };
+        fb.ready = true;
+
+        authMod.onAuthStateChanged(fb.auth, async (user) => {
+          if (fb.unsubGoals) { fb.unsubGoals(); fb.unsubGoals = null; }
+          if (fb.unsubLogs) { fb.unsubLogs(); fb.unsubLogs = null; }
+          fb.user = user || null;
+          if (user) await attachFirestoreListeners(user.uid);
+          renderAll();
+        });
+      } catch (e) {
+        fb.ready = false;
+        showToast("Firebase failed to load — using localStorage");
+      }
+    }
+
+    async function attachFirestoreListeners(uid) {
+      const { collection, onSnapshot, getDocs } = fb.mods;
+      const localSnapshot = loadLocal();
+
+      try {
+        const existingGoals = await getDocs(collection(fb.db, "users", uid, "goals"));
+        const hasLocal = localSnapshot && (localSnapshot.goals.length > 0 || Object.keys(localSnapshot.logs || {}).length > 0);
+        if (hasLocal && existingGoals.empty) {
+          document.getElementById("migration-banner").classList.remove("hidden");
+        }
+      } catch (e) {}
+
+      fb.unsubGoals = onSnapshot(collection(fb.db, "users", uid, "goals"), (snap) => {
+        const cloudGoals = [];
+        snap.forEach(d => cloudGoals.push(d.data()));
+        if (cloudGoals.length > 0 || document.getElementById("migration-banner").classList.contains("hidden")) {
+          state.goals = cloudGoals;
+          saveLocal();
+          renderAll();
+        }
+      });
+
+      fb.unsubLogs = onSnapshot(collection(fb.db, "users", uid, "logs"), (snap) => {
+        const cloudLogs = {};
+        snap.forEach(d => {
+          const data = d.data();
+          if (data && data.completions && Object.keys(data.completions).length > 0) {
+            cloudLogs[d.id] = data.completions;
+          }
+        });
+        if (Object.keys(cloudLogs).length > 0 || document.getElementById("migration-banner").classList.contains("hidden")) {
+          state.logs = cloudLogs;
+          saveLocal();
+          renderAll();
+        }
+      });
+    }
+
+    function friendlyAuthError(err) {
+      const code = (err && err.code) || "";
+      if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
+        return "Incorrect email or password. Make sure this user exists in Firebase Authentication → Users.";
+      }
+      if (code.includes("invalid-email")) return "Please enter a valid email address.";
+      if (code.includes("operation-not-allowed")) return "Turn on Email/Password inside Firebase Console → Authentication → Sign-in method.";
+      if (code.includes("too-many-requests")) return "Too many attempts. Please wait a minute and try again.";
+      if (code.includes("unauthorized-domain")) return "Add your website domain in Firebase Authentication → Settings → Authorized domains.";
+      if (code.includes("popup-blocked")) return "Popup blocked by browser. Use Email & Password login above instead.";
+      return (err && err.message) ? err.message : "Could not sign in. Please try again.";
+    }
+
+    async function handleEmailLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("login-error-msg");
+      if (errBox) errBox.classList.add("hidden");
+
+      if (!fb.enabled || !fb.ready) {
+        if (errBox) {
+          errBox.textContent = "Firebase is not ready yet. Check your internet connection or config.";
+          errBox.classList.remove("hidden");
+        }
+        return;
+      }
+
+      const email = document.getElementById("login-email-input").value.trim();
+      const password = document.getElementById("login-password-input").value;
+      const btn = document.getElementById("btn-email-login");
+      btn.disabled = true;
+      btn.style.opacity = "0.7";
+
+      try {
+        await fb.mods.signInWithEmailAndPassword(fb.auth, email, password);
+        document.getElementById("login-password-input").value = "";
+        showToast("Signed in & syncing");
+      } catch (err) {
+        const msg = friendlyAuthError(err);
+        if (errBox) {
+          errBox.textContent = msg;
+          errBox.classList.remove("hidden");
+        }
+        showToast("Sign-in failed");
+      } finally {
+        btn.disabled = false;
+        btn.style.opacity = "1";
+      }
+    }
+
+    async function handleGoogleLogin() {
+      const errBox = document.getElementById("login-error-msg");
+      if (errBox) errBox.classList.add("hidden");
+      if (!fb.enabled || !fb.ready) {
+        showToast("Add your FIREBASE_CONFIG at the top of the file first");
+        return;
+      }
+      try {
+        const provider = new fb.mods.GoogleAuthProvider();
+        await fb.mods.signInWithPopup(fb.auth, provider);
+        showToast("Signed in with Google");
+      } catch (err) {
+        const code = (err && err.code) || "";
+        if (code.includes("popup-blocked") || code.includes("operation-not-supported")) {
+          try {
+            const provider = new fb.mods.GoogleAuthProvider();
+            await fb.mods.signInWithRedirect(fb.auth, provider);
+            return;
+          } catch (e2) {}
+        }
+        const msg = friendlyAuthError(err);
+        if (errBox) {
+          errBox.textContent = msg;
+          errBox.classList.remove("hidden");
+        }
+        showToast("Google sign-in failed");
+      }
+    }
+
+    async function handleGoogleLogout() {
+      if (!fb.auth || !fb.mods) return;
+      try {
+        await fb.mods.signOut(fb.auth);
+        document.getElementById("migration-banner").classList.add("hidden");
+        showToast("Signed out");
+      } catch (e) {
+        showToast("Could not sign out");
+      }
+    }
+
+    /* -------------------- Utils -------------------- */
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* -------------------- Bind Events -------------------- */
+    function bindEvents() {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("btn-prev-day").addEventListener("click", () => { selectedDate = addDays(selectedDate, -1); renderToday(); });
+      document.getElementById("btn-next-day").addEventListener("click", () => { selectedDate = addDays(selectedDate, 1); renderToday(); });
+      document.getElementById("btn-reset-day").addEventListener("click", openDatePickerModal);
+
+      // Calendar date picker modal
+      document.getElementById("btn-close-date-modal").addEventListener("click", closeDatePickerModal);
+      document.getElementById("btn-cal-prev-month").addEventListener("click", () => {
+        calModalMonth = new Date(calModalMonth.getFullYear(), calModalMonth.getMonth() - 1, 1);
+        renderDatePickerModal();
+      });
+      document.getElementById("btn-cal-next-month").addEventListener("click", () => {
+        calModalMonth = new Date(calModalMonth.getFullYear(), calModalMonth.getMonth() + 1, 1);
+        renderDatePickerModal();
+      });
+      document.getElementById("btn-cal-go-today").addEventListener("click", () => {
+        selectedDate = toDateKey(new Date());
+        closeDatePickerModal();
+        renderToday();
+      });
+      document.getElementById("date-picker-modal").addEventListener("click", (e) => {
+        if (e.target.id === "date-picker-modal") closeDatePickerModal();
+      });
+
+      // Minimal Mode toggle & Light/Dark switcher
+      document.getElementById("btn-toggle-minimal").addEventListener("click", () => {
+        themePrefs.minimalMode = !themePrefs.minimalMode;
+        saveThemePrefs();
+        renderAll();
+        showToast(themePrefs.minimalMode ? `Minimal mode on (${themePrefs.minimalTone === "dark" ? "Dark" : "Normal"})` : "Minimal mode off");
+      });
+      document.querySelectorAll(".minimal-tone-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          themePrefs.minimalTone = btn.dataset.minimalTone;
+          themePrefs.minimalMode = true;
+          saveThemePrefs();
+          renderAll();
+          showToast(`Minimal ${themePrefs.minimalTone === "dark" ? "Dark" : "Normal (Light)"}`);
+        });
+      });
+
+      // Theme mode & custom color controls
+      document.querySelectorAll(".theme-mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          themePrefs.mode = btn.dataset.themeMode;
+          saveThemePrefs();
+          renderAll();
+          showToast(`Color mode: ${themePrefs.mode}`);
+        });
+      });
+      const csInput = document.getElementById("custom-color-start");
+      const ceInput = document.getElementById("custom-color-end");
+      const syncCustomPreview = () => {
+        document.getElementById("custom-color-start-hex").textContent = csInput.value;
+        document.getElementById("custom-color-end-hex").textContent = ceInput.value;
+        document.getElementById("custom-color-preview").style.background = `linear-gradient(90deg, ${csInput.value}, ${ceInput.value})`;
+      };
+      csInput.addEventListener("input", syncCustomPreview);
+      ceInput.addEventListener("input", syncCustomPreview);
+      document.getElementById("btn-apply-custom-theme").addEventListener("click", () => {
+        themePrefs.mode = "custom";
+        themePrefs.customStart = csInput.value;
+        themePrefs.customEnd = ceInput.value;
+        saveThemePrefs();
+        renderAll();
+        showToast("Custom color applied");
+      });
+      document.getElementById("btn-quick-add-goal").addEventListener("click", () => openGoalModal());
+
+      // Performance chart timeframe pills (1W / 1M / 6M / 1Y)
+      document.querySelectorAll(".tf-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          trendTimeframe = btn.dataset.tf;
+          renderProgress();
+        });
+      });
+
+      // Progress month quick switchers
+      document.getElementById("btn-jump-last-month").addEventListener("click", () => {
+        const now = new Date();
+        progressMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        renderProgress();
+      });
+      document.getElementById("btn-jump-this-month").addEventListener("click", () => {
+        const now = new Date();
+        progressMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        renderProgress();
+      });
+      document.getElementById("btn-prev-month").addEventListener("click", () => {
+        progressMonth = new Date(progressMonth.getFullYear(), progressMonth.getMonth() - 1, 1);
+        renderProgress();
+      });
+      document.getElementById("btn-next-month").addEventListener("click", () => {
+        progressMonth = new Date(progressMonth.getFullYear(), progressMonth.getMonth() + 1, 1);
+        renderProgress();
+      });
+
+      // Settings: Colors & Minimal Mode folder navigation
+      document.getElementById("btn-open-colors-folder").addEventListener("click", () => {
+        document.getElementById("settings-main-view").classList.add("hidden");
+        document.getElementById("settings-colors-view").classList.remove("hidden");
+        if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
+      });
+      document.getElementById("btn-close-colors-folder").addEventListener("click", () => {
+        document.getElementById("settings-colors-view").classList.add("hidden");
+        document.getElementById("settings-main-view").classList.remove("hidden");
+        if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
+      });
+
+      // Goals: Select All & Bulk actions
+      document.getElementById("btn-select-all-goals").addEventListener("click", () => {
+        const filtered = state.goals.filter(g => !g.deleted && (showArchived ? g.archived : !g.archived));
+        const allSelected = filtered.length > 0 && filtered.every(g => selectedGoalIds.has(g.id));
+        if (allSelected) selectedGoalIds.clear();
+        else filtered.forEach(g => selectedGoalIds.add(g.id));
+        renderGoals();
+        if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
+      });
+      document.getElementById("btn-bulk-archive").addEventListener("click", () => {
+        const ids = [...selectedGoalIds];
+        if (!ids.length) return;
+        openConfirm("Archive selected goals?", `Archive ${ids.length} selected goal${ids.length === 1 ? "" : "s"}? Past history will stay intact.`, () => bulkArchiveGoals(ids), "Archive");
+      });
+      document.getElementById("btn-bulk-restore").addEventListener("click", () => {
+        const ids = [...selectedGoalIds];
+        if (!ids.length) return;
+        bulkRestoreGoals(ids);
+      });
+      document.getElementById("btn-bulk-delete").addEventListener("click", () => {
+        const ids = [...selectedGoalIds];
+        if (!ids.length) return;
+        openConfirm("Delete selected goals?", `Delete ${ids.length} selected goal${ids.length === 1 ? "" : "s"} from Today and future days? Past completion history will NOT be changed.`, () => bulkDeleteGoals(ids), "Delete");
+      });
+
+      // Goals screen
+      document.getElementById("btn-new-goal").addEventListener("click", () => openGoalModal());
+      document.getElementById("btn-toggle-archived").addEventListener("click", () => { showArchived = !showArchived; selectedGoalIds.clear(); renderGoals(); });
+      document.getElementById("btn-close-goal-modal").addEventListener("click", closeGoalModal);
+      document.getElementById("btn-cancel-goal").addEventListener("click", closeGoalModal);
+      document.getElementById("goal-form").addEventListener("submit", saveGoalFromModal);
+      document.getElementById("goal-schedule-select").addEventListener("change", updateCustomDayUI);
+
+      document.querySelectorAll(".day-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const d = Number(btn.dataset.day);
+          if (customDaysSelected.includes(d)) customDaysSelected = customDaysSelected.filter(x => x !== d);
+          else customDaysSelected.push(d);
+          updateCustomDayUI();
+        });
+      });
+
+      // Auth & migration
+      document.getElementById("email-login-form").addEventListener("submit", handleEmailLogin);
+      document.getElementById("btn-toggle-pw").addEventListener("click", () => {
+        const pw = document.getElementById("login-password-input");
+        pw.type = pw.type === "password" ? "text" : "password";
+      });
+      document.getElementById("btn-google-login").addEventListener("click", handleGoogleLogin);
+      document.getElementById("btn-google-logout").addEventListener("click", handleGoogleLogout);
+      document.getElementById("btn-migrate-yes").addEventListener("click", async () => {
+        try {
+          await uploadAllStateToCloud(state);
+          document.getElementById("migration-banner").classList.add("hidden");
+          showToast("Local data moved to Firebase");
+        } catch (e) {
+          showToast("Migration failed — check Firestore rules");
+        }
+      });
+      document.getElementById("btn-migrate-no").addEventListener("click", () => {
+        document.getElementById("migration-banner").classList.add("hidden");
+      });
+
+      // Export / Import
+      document.getElementById("btn-export-json").addEventListener("click", exportJSON);
+      document.getElementById("btn-export-csv").addEventListener("click", exportCSV);
+      document.getElementById("btn-import-json").addEventListener("click", () => document.getElementById("input-import-json").click());
+      document.getElementById("btn-import-csv").addEventListener("click", () => document.getElementById("input-import-csv").click());
+      document.getElementById("input-import-json").addEventListener("change", e => {
+        handleImportJSON(e.target.files[0]);
+        e.target.value = "";
+      });
+      document.getElementById("input-import-csv").addEventListener("change", e => {
+        handleImportCSV(e.target.files[0]);
+        e.target.value = "";
+      });
+
+      // Reset / Clear
+      document.getElementById("btn-restore-demo").addEventListener("click", () => {
+        openConfirm("Load demo data?", "This replaces your current local data with starter goals and 45 days of history (including last month).", async () => {
+          state = buildDemoData();
+          saveLocal();
+          renderAll();
+          if (fb.user) await uploadAllStateToCloud(state);
+          showToast("Demo data loaded");
+        }, "Load demo");
+      });
+      document.getElementById("btn-clear-all").addEventListener("click", () => {
+        openConfirm("Clear all data?", "This removes all goals and completion history from this browser.", () => {
+          state = { goals: [], logs: {} };
+          saveLocal();
+          renderAll();
+          showToast("All local data cleared");
+        }, "Clear all");
+      });
+
+      // Confirm modal
+      document.getElementById("btn-confirm-cancel").addEventListener("click", closeConfirm);
+      document.getElementById("btn-confirm-ok").addEventListener("click", () => {
+        const fn = confirmCallback;
+        closeConfirm();
+        if (fn) fn();
+      });
+
+      document.getElementById("goal-modal").addEventListener("click", (e) => {
+        if (e.target.id === "goal-modal") closeGoalModal();
+      });
+      document.getElementById("confirm-modal").addEventListener("click", (e) => {
+        if (e.target.id === "confirm-modal") closeConfirm();
+      });
+    }
+
+    /* -------------------- Init -------------------- */
+    function init() {
+      loadThemePrefs();
+      const saved = loadLocal();
+      if (saved) state = saved;
+      else {
+        state = buildDemoData();
+        saveLocal();
+      }
+      bindEvents();
+      renderAll();
+      initFirebaseIfConfigured();
+      if (window.__cadenceYearTimer) clearInterval(window.__cadenceYearTimer);
+      window.__cadenceYearTimer = setInterval(() => {
+        renderYearAndSidebar();
+      }, 60000);
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+  </script>
+</body>
+</html>
