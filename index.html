@@ -711,24 +711,68 @@
           </div>
         </div>
 
-        <!-- Daily Bible Verse Card -->
-        <div id="daily-verse-card" class="card px-5 py-4 flex items-start justify-between gap-4">
-          <div class="flex items-start gap-3 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 mt-0.5">
-              <i data-lucide="book-open" class="w-4 h-4" style="color: var(--level-end);"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--level-end);">Verse of the Day</span>
-                <span id="daily-verse-ref" class="text-[11px] text-[#9e93b8]">Proverbs 3:5-6</span>
+        <!-- Daily Bible Verse Card (curated complete verses + Save & Menu bar) -->
+        <div id="daily-verse-card" class="card px-5 py-4 relative">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="book-open" class="w-4 h-4" style="color: var(--level-end);"></i>
               </div>
-              <p id="daily-verse-text" class="text-sm text-[#e9e4f5] leading-relaxed mt-1 italic">“Trust in the LORD with all thine heart; and lean not unto thine own understanding.”</p>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--level-end);">Verse of the Day</span>
+                  <span id="daily-verse-ref" class="text-[11px] text-[#9e93b8]">Proverbs 3:5-6</span>
+                  <span id="daily-verse-saved-badge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full level-pill">Saved</span>
+                </div>
+                <p id="daily-verse-text" class="text-sm text-[#e9e4f5] leading-relaxed mt-1.5 italic">“Trust in the LORD with all thine heart; and lean not unto thine own understanding.”</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" id="btn-save-verse" class="p-2 rounded-xl hover:bg-white/10 text-[#9e93b8] hover:text-white transition" title="Save quote" aria-label="Save quote">
+                <i data-lucide="bookmark" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="btn-next-verse" class="p-2 rounded-xl hover:bg-white/10 text-[#9e93b8] hover:text-white transition" title="Next verse" aria-label="Next verse">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="btn-verse-menu" class="p-2 rounded-xl hover:bg-white/10 text-[#9e93b8] hover:text-white transition" title="Verse menu" aria-label="Open verse menu">
+                <i data-lucide="more-vertical" class="w-4 h-4"></i>
+              </button>
             </div>
           </div>
-          <button type="button" id="btn-next-verse" class="p-2 rounded-xl hover:bg-white/10 text-[#9e93b8] hover:text-white transition shrink-0" title="Show another verse" aria-label="Show another verse">
-            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-          </button>
+
+          <!-- Verse Menu Bar Dropdown -->
+          <div id="verse-menu-dropdown" class="hidden absolute right-4 top-14 z-30 w-52 card p-1.5 shadow-2xl space-y-0.5">
+            <button type="button" id="vm-save-toggle" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-white hover:bg-white/10 transition text-left">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5 text-purple-300"></i>
+              <span id="vm-save-label">Save quote</span>
+            </button>
+            <button type="button" id="vm-view-saved" class="w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-white hover:bg-white/10 transition text-left">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="bookmarks" class="w-3.5 h-3.5 text-fuchsia-300"></i>
+                <span>Saved quotes</span>
+              </span>
+              <span id="vm-saved-count" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/10 text-[#c7bddb]">0</span>
+            </button>
+            <button type="button" id="vm-copy-quote" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-white hover:bg-white/10 transition text-left">
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-purple-300"></i>
+              <span>Copy quote</span>
+            </button>
+            <button type="button" id="vm-next-verse" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-white hover:bg-white/10 transition text-left">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-[#c7bddb]"></i>
+              <span>Next verse</span>
+            </button>
+            <div class="my-1 border-t border-white/10"></div>
+            <button type="button" id="vm-hide-card" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#c7bddb] hover:bg-white/10 transition text-left">
+              <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+              <span>Hide verse</span>
+            </button>
+          </div>
         </div>
+        <!-- Restore button when verse card is hidden -->
+        <button type="button" id="btn-show-verse-pill" class="hidden ghost-btn text-xs font-medium px-3 py-1.5 rounded-full flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>Show Verse of the Day</span>
+        </button>
 
         <!-- Daily Task Checklist Card -->
         <div class="card p-5">
@@ -1302,6 +1346,22 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: SAVED QUOTES ==================== -->
+  <div id="saved-quotes-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-5 sm:p-6 fade-in max-h-[82vh] flex flex-col">
+      <div class="flex items-center justify-between mb-4 shrink-0">
+        <div>
+          <h3 class="text-lg font-bold text-white">Saved Quotes</h3>
+          <p id="saved-quotes-sub" class="text-xs text-[#9e93b8]">Your bookmarked verses</p>
+        </div>
+        <button type="button" id="btn-close-saved-quotes" class="p-1.5 rounded-lg text-[#9e93b8] hover:text-white hover:bg-white/10 transition" aria-label="Close saved quotes">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="saved-quotes-list" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: CONFIRMATION ==================== -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card w-full max-w-sm p-5 fade-in">
@@ -1334,6 +1394,96 @@
 
     const STORAGE_KEY = "cadence_v3_data";
     const THEME_KEY = "cadence_v2_theme";
+
+    const VERSE_CACHE_KEY = "cadence_verse_cache_v1";
+    let activeVerseReqId = 0;
+    const VERSE_REFERENCES = [
+      "Genesis 1:1", "Genesis 1:27", "Genesis 1:31", "Genesis 12:2", "Genesis 12:3", "Genesis 15:1", "Genesis 18:14", "Genesis 28:15",
+      "Genesis 50:20", "Exodus 14:13", "Exodus 14:14", "Exodus 15:2", "Exodus 15:13", "Exodus 33:14", "Exodus 34:6", "Numbers 6:24-26",
+      "Numbers 23:19", "Deuteronomy 4:29", "Deuteronomy 4:31", "Deuteronomy 6:5", "Deuteronomy 6:6-7", "Deuteronomy 7:9", "Deuteronomy 8:3", "Deuteronomy 10:12",
+      "Deuteronomy 20:4", "Deuteronomy 28:6", "Deuteronomy 30:19", "Deuteronomy 31:6", "Deuteronomy 31:8", "Deuteronomy 32:4", "Deuteronomy 33:27", "Joshua 1:7",
+      "Joshua 1:8", "Joshua 1:9", "Joshua 21:45", "Joshua 23:14", "Joshua 24:15", "1 Samuel 2:2", "1 Samuel 12:24", "1 Samuel 16:7",
+      "1 Samuel 17:47", "2 Samuel 22:3", "2 Samuel 22:31", "2 Samuel 22:33", "2 Samuel 22:47", "1 Chronicles 16:8", "1 Chronicles 16:11", "1 Chronicles 16:34",
+      "1 Chronicles 28:20", "1 Chronicles 29:11", "2 Chronicles 7:14", "2 Chronicles 15:7", "2 Chronicles 16:9", "2 Chronicles 20:15", "2 Chronicles 20:17", "2 Chronicles 30:9",
+      "2 Chronicles 32:7-8", "Nehemiah 8:10", "Job 19:25", "Job 22:28", "Job 42:2", "Psalm 1:1-2", "Psalm 1:3", "Psalm 3:3",
+      "Psalm 3:5", "Psalm 4:8", "Psalm 5:3", "Psalm 5:11", "Psalm 5:12", "Psalm 9:1", "Psalm 9:2", "Psalm 9:9",
+      "Psalm 9:10", "Psalm 13:5-6", "Psalm 16:1", "Psalm 16:8", "Psalm 16:11", "Psalm 18:1-2", "Psalm 18:30", "Psalm 18:32",
+      "Psalm 19:1", "Psalm 19:7", "Psalm 19:14", "Psalm 20:4", "Psalm 20:7", "Psalm 23:1", "Psalm 23:2-3", "Psalm 23:4",
+      "Psalm 23:6", "Psalm 24:1", "Psalm 25:4", "Psalm 25:5", "Psalm 25:8", "Psalm 25:9", "Psalm 25:10", "Psalm 27:1",
+      "Psalm 27:4", "Psalm 27:14", "Psalm 28:7", "Psalm 28:8", "Psalm 29:11", "Psalm 30:5", "Psalm 30:11", "Psalm 31:3",
+      "Psalm 31:19", "Psalm 31:23", "Psalm 31:24", "Psalm 32:5", "Psalm 32:7", "Psalm 32:8", "Psalm 32:10", "Psalm 33:4",
+      "Psalm 33:5", "Psalm 33:18", "Psalm 33:20-21", "Psalm 33:22", "Psalm 34:1", "Psalm 34:4", "Psalm 34:7", "Psalm 34:8",
+      "Psalm 34:10", "Psalm 34:14", "Psalm 34:17", "Psalm 34:18", "Psalm 34:19", "Psalm 34:22", "Psalm 36:5", "Psalm 36:7",
+      "Psalm 37:3", "Psalm 37:4", "Psalm 37:5", "Psalm 37:7", "Psalm 37:23-24", "Psalm 37:28", "Psalm 37:34", "Psalm 37:39",
+      "Psalm 40:1-2", "Psalm 40:3", "Psalm 40:8", "Psalm 41:1", "Psalm 42:5", "Psalm 42:8", "Psalm 42:11", "Psalm 46:1",
+      "Psalm 46:5", "Psalm 46:7", "Psalm 46:10", "Psalm 48:14", "Psalm 50:15", "Psalm 51:10", "Psalm 51:12", "Psalm 54:4",
+      "Psalm 55:22", "Psalm 56:3", "Psalm 56:4", "Psalm 56:11", "Psalm 57:1", "Psalm 57:10", "Psalm 59:16", "Psalm 61:2",
+      "Psalm 62:1", "Psalm 62:5-6", "Psalm 62:7", "Psalm 62:8", "Psalm 63:1", "Psalm 63:3", "Psalm 63:7", "Psalm 65:11",
+      "Psalm 66:19-20", "Psalm 68:19", "Psalm 71:5", "Psalm 71:14", "Psalm 73:23-24", "Psalm 73:25", "Psalm 73:26", "Psalm 73:28",
+      "Psalm 84:11", "Psalm 84:12", "Psalm 85:8", "Psalm 86:5", "Psalm 86:7", "Psalm 86:11", "Psalm 86:15", "Psalm 89:1",
+      "Psalm 89:15", "Psalm 90:12", "Psalm 90:14", "Psalm 90:17", "Psalm 91:1-2", "Psalm 91:4", "Psalm 91:9-10", "Psalm 91:11",
+      "Psalm 91:14", "Psalm 91:15", "Psalm 92:1-2", "Psalm 92:12", "Psalm 94:14", "Psalm 94:19", "Psalm 95:1-2", "Psalm 96:2",
+      "Psalm 97:11", "Psalm 98:1", "Psalm 100:4", "Psalm 100:5", "Psalm 103:1-2", "Psalm 103:3", "Psalm 103:4", "Psalm 103:8",
+      "Psalm 103:11", "Psalm 103:12", "Psalm 103:13", "Psalm 103:17", "Psalm 105:1", "Psalm 105:4", "Psalm 107:1", "Psalm 107:8",
+      "Psalm 107:9", "Psalm 111:10", "Psalm 112:1", "Psalm 112:7", "Psalm 113:3", "Psalm 115:11", "Psalm 115:12", "Psalm 116:1-2",
+      "Psalm 116:7", "Psalm 117:1-2", "Psalm 118:1", "Psalm 118:6", "Psalm 118:8", "Psalm 118:14", "Psalm 118:17", "Psalm 118:24",
+      "Psalm 119:9", "Psalm 119:11", "Psalm 119:18", "Psalm 119:30", "Psalm 119:50", "Psalm 119:89", "Psalm 119:105", "Psalm 119:111",
+      "Psalm 119:114", "Psalm 119:130", "Psalm 119:165", "Psalm 121:1-2", "Psalm 121:3", "Psalm 121:5", "Psalm 121:7-8", "Psalm 125:1",
+      "Psalm 125:2", "Psalm 126:3", "Psalm 126:5", "Psalm 127:1", "Psalm 128:1-2", "Psalm 130:5", "Psalm 130:7", "Psalm 133:1",
+      "Psalm 136:1", "Psalm 138:3", "Psalm 138:7", "Psalm 138:8", "Psalm 139:14", "Psalm 139:23-24", "Psalm 141:3", "Psalm 143:8",
+      "Psalm 143:10", "Psalm 145:3", "Psalm 145:8", "Psalm 145:9", "Psalm 145:14", "Psalm 145:18", "Psalm 146:5", "Psalm 147:3",
+      "Psalm 147:5", "Psalm 147:11", "Psalm 149:4", "Psalm 150:6", "Proverbs 1:7", "Proverbs 2:6", "Proverbs 2:7", "Proverbs 3:3-4",
+      "Proverbs 3:5-6", "Proverbs 3:9-10", "Proverbs 3:13", "Proverbs 3:24", "Proverbs 4:5", "Proverbs 4:7", "Proverbs 4:18", "Proverbs 4:23",
+      "Proverbs 4:25-26", "Proverbs 8:17", "Proverbs 8:35", "Proverbs 9:10", "Proverbs 10:12", "Proverbs 10:22", "Proverbs 11:2", "Proverbs 11:25",
+      "Proverbs 12:1", "Proverbs 12:25", "Proverbs 13:12", "Proverbs 13:20", "Proverbs 14:23", "Proverbs 14:29", "Proverbs 15:1", "Proverbs 15:13",
+      "Proverbs 15:23", "Proverbs 15:33", "Proverbs 16:3", "Proverbs 16:9", "Proverbs 16:16", "Proverbs 16:20", "Proverbs 16:24", "Proverbs 16:32",
+      "Proverbs 17:9", "Proverbs 17:17", "Proverbs 17:22", "Proverbs 18:10", "Proverbs 18:24", "Proverbs 19:8", "Proverbs 19:17", "Proverbs 19:21",
+      "Proverbs 20:7", "Proverbs 21:21", "Proverbs 22:1", "Proverbs 22:6", "Proverbs 23:18", "Proverbs 24:16", "Proverbs 27:1", "Proverbs 27:17",
+      "Proverbs 28:13", "Proverbs 29:25", "Proverbs 30:5", "Proverbs 31:25", "Proverbs 31:30", "Ecclesiastes 3:1", "Ecclesiastes 3:11", "Ecclesiastes 4:9-10",
+      "Ecclesiastes 7:8", "Ecclesiastes 9:10", "Ecclesiastes 12:13", "Isaiah 1:18", "Isaiah 9:6", "Isaiah 12:2", "Isaiah 25:8", "Isaiah 26:3",
+      "Isaiah 26:4", "Isaiah 30:15", "Isaiah 30:18", "Isaiah 30:21", "Isaiah 33:2", "Isaiah 35:4", "Isaiah 40:8", "Isaiah 40:11",
+      "Isaiah 40:28", "Isaiah 40:29", "Isaiah 40:31", "Isaiah 41:10", "Isaiah 41:13", "Isaiah 42:16", "Isaiah 43:1", "Isaiah 43:2",
+      "Isaiah 43:4", "Isaiah 43:18-19", "Isaiah 43:25", "Isaiah 45:2", "Isaiah 46:4", "Isaiah 48:17", "Isaiah 49:15-16", "Isaiah 50:7",
+      "Isaiah 51:11", "Isaiah 53:5", "Isaiah 54:10", "Isaiah 54:17", "Isaiah 55:6", "Isaiah 55:8-9", "Isaiah 55:11", "Isaiah 58:11",
+      "Isaiah 59:1", "Isaiah 60:1", "Isaiah 61:10", "Isaiah 64:8", "Isaiah 65:24", "Jeremiah 17:7-8", "Jeremiah 29:11", "Jeremiah 29:12",
+      "Jeremiah 29:13", "Jeremiah 31:3", "Jeremiah 32:17", "Jeremiah 32:27", "Jeremiah 33:3", "Lamentations 3:22-23", "Lamentations 3:24", "Lamentations 3:25",
+      "Ezekiel 34:26", "Ezekiel 36:26", "Daniel 2:20", "Daniel 2:23", "Daniel 12:3", "Hosea 6:3", "Hosea 10:12", "Joel 2:13",
+      "Joel 2:25", "Micah 6:8", "Micah 7:7", "Micah 7:8", "Micah 7:18-19", "Nahum 1:7", "Habakkuk 2:3", "Habakkuk 3:17-18",
+      "Habakkuk 3:19", "Zephaniah 3:17", "Haggai 2:4", "Zechariah 4:6", "Zechariah 9:12", "Malachi 3:6", "Malachi 3:10", "Malachi 4:2",
+      "Matthew 5:3", "Matthew 5:4", "Matthew 5:5", "Matthew 5:6", "Matthew 5:7", "Matthew 5:8", "Matthew 5:9", "Matthew 5:14",
+      "Matthew 5:16", "Matthew 5:44", "Matthew 6:6", "Matthew 6:14", "Matthew 6:21", "Matthew 6:26", "Matthew 6:33", "Matthew 6:34",
+      "Matthew 7:7", "Matthew 7:8", "Matthew 7:12", "Matthew 7:24", "Matthew 11:28", "Matthew 11:29-30", "Matthew 17:20", "Matthew 18:20",
+      "Matthew 19:26", "Matthew 21:22", "Matthew 22:37", "Matthew 22:39", "Matthew 28:20", "Mark 9:23", "Mark 10:27", "Mark 10:45",
+      "Mark 11:24", "Mark 11:25", "Mark 12:30-31", "Luke 1:37", "Luke 2:10", "Luke 6:27-28", "Luke 6:31", "Luke 6:37",
+      "Luke 6:38", "Luke 10:27", "Luke 11:9", "Luke 12:6-7", "Luke 12:32", "Luke 18:27", "John 1:1", "John 1:5",
+      "John 1:12", "John 1:14", "John 1:16", "John 3:16", "John 3:17", "John 4:14", "John 5:24", "John 6:35",
+      "John 8:12", "John 8:32", "John 8:36", "John 10:10", "John 10:27-28", "John 11:25-26", "John 13:34", "John 13:35",
+      "John 14:1", "John 14:2-3", "John 14:6", "John 14:13", "John 14:15", "John 14:16", "John 14:26", "John 14:27",
+      "John 15:5", "John 15:7", "John 15:11", "John 15:12", "John 15:13", "John 16:24", "John 16:33", "Acts 1:8",
+      "Acts 2:38", "Acts 3:19", "Acts 4:12", "Acts 16:31", "Acts 20:35", "Romans 1:16", "Romans 5:1", "Romans 5:3-4",
+      "Romans 5:5", "Romans 5:8", "Romans 6:23", "Romans 8:1", "Romans 8:11", "Romans 8:18", "Romans 8:26", "Romans 8:28",
+      "Romans 8:31", "Romans 8:32", "Romans 8:37", "Romans 8:38-39", "Romans 10:9", "Romans 10:17", "Romans 12:1", "Romans 12:2",
+      "Romans 12:9", "Romans 12:10", "Romans 12:12", "Romans 12:15", "Romans 12:18", "Romans 12:21", "Romans 14:8", "Romans 15:4",
+      "Romans 15:5", "Romans 15:13", "Romans 16:20", "1 Corinthians 2:9", "1 Corinthians 6:19-20", "1 Corinthians 10:13", "1 Corinthians 10:31", "1 Corinthians 13:4-5",
+      "1 Corinthians 13:7", "1 Corinthians 13:8", "1 Corinthians 13:13", "1 Corinthians 15:57", "1 Corinthians 15:58", "1 Corinthians 16:13", "1 Corinthians 16:14", "2 Corinthians 1:3-4",
+      "2 Corinthians 3:17", "2 Corinthians 4:16", "2 Corinthians 4:17", "2 Corinthians 4:18", "2 Corinthians 5:7", "2 Corinthians 5:17", "2 Corinthians 9:7", "2 Corinthians 9:8",
+      "2 Corinthians 12:9", "2 Corinthians 12:10", "2 Corinthians 13:14", "Galatians 2:20", "Galatians 5:1", "Galatians 5:22-23", "Galatians 6:2", "Galatians 6:9",
+      "Galatians 6:10", "Ephesians 1:3", "Ephesians 1:7", "Ephesians 2:4-5", "Ephesians 2:8-9", "Ephesians 2:10", "Ephesians 3:16-17", "Ephesians 3:20-21",
+      "Ephesians 4:2", "Ephesians 4:3", "Ephesians 4:29", "Ephesians 4:32", "Ephesians 5:2", "Ephesians 5:8", "Ephesians 5:15-16", "Ephesians 6:10",
+      "Ephesians 6:11", "Philippians 1:6", "Philippians 2:3-4", "Philippians 2:13", "Philippians 3:13-14", "Philippians 4:4", "Philippians 4:6-7", "Philippians 4:8",
+      "Philippians 4:9", "Philippians 4:11", "Philippians 4:13", "Philippians 4:19", "Colossians 1:27", "Colossians 2:6-7", "Colossians 3:2", "Colossians 3:12",
+      "Colossians 3:13", "Colossians 3:14", "Colossians 3:15", "Colossians 3:16", "Colossians 3:17", "Colossians 3:23", "Colossians 4:2", "1 Thessalonians 5:11",
+      "1 Thessalonians 5:16-18", "2 Thessalonians 3:3", "2 Thessalonians 3:5", "2 Thessalonians 3:16", "1 Timothy 4:12", "1 Timothy 6:6", "1 Timothy 6:11", "1 Timothy 6:12",
+      "2 Timothy 1:7", "2 Timothy 1:9", "2 Timothy 2:1", "2 Timothy 2:15", "2 Timothy 3:16-17", "2 Timothy 4:7", "Titus 2:11-12", "Titus 3:5",
+      "Philemon 1:25", "Hebrews 4:12", "Hebrews 4:16", "Hebrews 6:10", "Hebrews 10:23", "Hebrews 10:24", "Hebrews 10:35-36", "Hebrews 11:1",
+      "Hebrews 11:6", "Hebrews 12:1", "Hebrews 12:2", "Hebrews 12:11", "Hebrews 12:28", "Hebrews 13:5", "Hebrews 13:6", "Hebrews 13:8",
+      "Hebrews 13:16", "Hebrews 13:20-21", "James 1:2-3", "James 1:5", "James 1:12", "James 1:17", "James 1:19", "James 1:22",
+      "James 3:17", "James 4:7", "James 4:8", "James 4:10", "1 Peter 1:3", "1 Peter 1:8-9", "1 Peter 2:9", "1 Peter 3:12",
+      "1 Peter 4:8", "1 Peter 4:10", "1 Peter 5:6", "1 Peter 5:7", "1 Peter 5:10", "2 Peter 1:3", "2 Peter 1:5-7", "2 Peter 3:9",
+      "2 Peter 3:18", "1 John 1:7", "1 John 1:9", "1 John 3:1", "1 John 3:18", "1 John 4:7", "1 John 4:8", "1 John 4:11",
+      "1 John 4:16", "1 John 4:18", "1 John 4:19", "1 John 5:4", "1 John 5:14", "3 John 1:2", "3 John 1:4", "Jude 1:2",
+      "Jude 1:24-25", "Revelation 1:8", "Revelation 3:20", "Revelation 21:4", "Revelation 21:5", "Revelation 22:21"
+    ];
 
     // Curated Daily Bible Verses (Public Domain KJV — works 100% offline)
     const BIBLE_VERSES = [
@@ -2046,16 +2196,202 @@
     }
 
     /* -------------------- Rendering: Screen 1 (Today) -------------------- */
+    const SAVED_VERSES_KEY = "cadence_saved_verses_v1";
+    const VERSE_HIDDEN_KEY = "cadence_verse_hidden_v1";
+    let currentRenderedVerse = BIBLE_VERSES[0];
+
+    function loadSavedVerses() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(SAVED_VERSES_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveSavedVerses(arr) {
+      try { localStorage.setItem(SAVED_VERSES_KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+
+    function isVerseSaved(ref) {
+      return loadSavedVerses().some(v => v.ref === ref);
+    }
+
+    function updateVerseSaveUI() {
+      const saved = loadSavedVerses();
+      const isCurSaved = currentRenderedVerse && saved.some(v => v.ref === currentRenderedVerse.ref);
+      const badge = document.getElementById("daily-verse-saved-badge");
+      if (badge) badge.classList.toggle("hidden", !isCurSaved);
+      const label = document.getElementById("vm-save-label");
+      if (label) label.textContent = isCurSaved ? "Remove saved" : "Save quote";
+      const count = document.getElementById("vm-saved-count");
+      if (count) count.textContent = String(saved.length);
+      const btn = document.getElementById("btn-save-verse");
+      if (btn) {
+        btn.style.color = isCurSaved ? "var(--level-end)" : "";
+        btn.title = isCurSaved ? "Saved — tap to remove" : "Save quote";
+      }
+    }
+
+    function toggleSaveCurrentVerse() {
+      if (!currentRenderedVerse) return;
+      let saved = loadSavedVerses();
+      const idx = saved.findIndex(v => v.ref === currentRenderedVerse.ref);
+      if (idx !== -1) {
+        saved.splice(idx, 1);
+        saveSavedVerses(saved);
+        showToast("Removed from saved quotes");
+      } else {
+        saved.unshift({ ref: currentRenderedVerse.ref, text: currentRenderedVerse.text, savedAt: toDateKey(new Date()) });
+        saveSavedVerses(saved);
+        showToast("Quote saved");
+      }
+      updateVerseSaveUI();
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Quote copied")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("Quote copied");
+      } catch (e) {
+        showToast("Could not copy quote");
+      }
+    }
+
+    function renderSavedQuotesModal() {
+      const saved = loadSavedVerses();
+      const sub = document.getElementById("saved-quotes-sub");
+      if (sub) sub.textContent = `${saved.length} saved ${saved.length === 1 ? "quote" : "quotes"}`;
+      const list = document.getElementById("saved-quotes-list");
+      if (!list) return;
+      list.innerHTML = "";
+      if (saved.length === 0) {
+        list.innerHTML = `<div class="card-soft p-6 text-center text-xs text-[#9e93b8]">No saved quotes yet. Tap the bookmark icon on any Verse of the Day to save it here.</div>`;
+        return;
+      }
+      saved.forEach((v) => {
+        const item = document.createElement("div");
+        item.className = "card-soft p-3.5 space-y-2";
+        item.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold" style="color: var(--level-end);">${escapeHtml(v.ref)}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-action="copy" class="p-1.5 rounded-lg hover:bg-white/10 text-[#9e93b8] hover:text-white transition" title="Copy quote">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-action="remove" class="p-1.5 rounded-lg hover:bg-rose-500/20 text-[#9e93b8] hover:text-rose-300 transition" title="Remove">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+          <p class="text-xs text-[#e9e4f5] leading-relaxed italic">“${escapeHtml(v.text)}”</p>
+        `;
+        item.querySelector('[data-action="copy"]').addEventListener("click", () => copyTextSafe(`"${v.text}" — ${v.ref}`));
+        item.querySelector('[data-action="remove"]').addEventListener("click", () => {
+          const next = loadSavedVerses().filter(x => x.ref !== v.ref);
+          saveSavedVerses(next);
+          renderSavedQuotesModal();
+          updateVerseSaveUI();
+          if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
+          showToast("Removed saved quote");
+        });
+        list.appendChild(item);
+      });
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
+    }
+
+    function loadVerseCache() {
+      try {
+        const raw = localStorage.getItem(VERSE_CACHE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveVerseToCache(ref, text) {
+      try {
+        const cache = loadVerseCache();
+        cache[ref] = text;
+        localStorage.setItem(VERSE_CACHE_KEY, JSON.stringify(cache));
+      } catch (e) {}
+    }
+
+    function applyRenderedVerse(ref, text) {
+      currentRenderedVerse = { ref, text };
+      const refEl = document.getElementById("daily-verse-ref");
+      const textEl = document.getElementById("daily-verse-text");
+      if (refEl) refEl.textContent = ref;
+      if (textEl) textEl.textContent = `“${text}”`;
+      updateVerseSaveUI();
+    }
+
     function renderDailyVerse() {
       const card = document.getElementById("daily-verse-card");
+      const showPill = document.getElementById("btn-show-verse-pill");
       if (!card) return;
+      let isHidden = false;
+      try { isHidden = localStorage.getItem(VERSE_HIDDEN_KEY) === "1"; } catch (e) {}
+      card.classList.toggle("hidden", isHidden);
+      if (showPill) showPill.classList.toggle("hidden", !isHidden);
+
       const dt = parseDateKey(selectedDate);
       const start = new Date(dt.getFullYear(), 0, 1);
       const dayOfYear = Math.floor((dt - start) / 86400000) + 1;
-      const idx = (dayOfYear - 1 + verseOffset) % BIBLE_VERSES.length;
-      const v = BIBLE_VERSES[idx];
-      document.getElementById("daily-verse-ref").textContent = v.ref;
-      document.getElementById("daily-verse-text").textContent = `“${v.text}”`;
+      const idx = (dayOfYear - 1 + verseOffset) % VERSE_REFERENCES.length;
+      const ref = VERSE_REFERENCES[idx];
+
+      // Check local offline fallback map first
+      const builtIn = BIBLE_VERSES.find(v => v.ref === ref);
+      const cache = loadVerseCache();
+      if (cache[ref]) {
+        applyRenderedVerse(ref, cache[ref]);
+        return;
+      }
+      if (builtIn) {
+        applyRenderedVerse(builtIn.ref, builtIn.text);
+        return;
+      }
+
+      // Show a clean loading state using fallback verse ref while fetching exact KJV text
+      const fallback = BIBLE_VERSES[(dayOfYear - 1 + verseOffset) % BIBLE_VERSES.length];
+      applyRenderedVerse(ref, "Loading today's verse…");
+
+      const reqId = ++activeVerseReqId;
+      fetch(`https://bible-api.com/${encodeURIComponent(ref)}?translation=kjv`)
+        .then(r => {
+          if (!r.ok) throw new Error("Verse fetch failed");
+          return r.json();
+        })
+        .then(data => {
+          if (reqId !== activeVerseReqId) return;
+          const cleanText = (data.text || "").replace(/\s+/g, " ").trim();
+          const cleanRef = (data.reference || ref).trim();
+          if (cleanText.length > 5) {
+            saveVerseToCache(ref, cleanText);
+            applyRenderedVerse(cleanRef, cleanText);
+          } else {
+            applyRenderedVerse(fallback.ref, fallback.text);
+          }
+        })
+        .catch(() => {
+          if (reqId !== activeVerseReqId) return;
+          applyRenderedVerse(fallback.ref, fallback.text);
+        });
     }
 
     function renderToday() {
@@ -3280,9 +3616,56 @@
         showToast("Custom color applied");
       });
       document.getElementById("btn-quick-add-goal").addEventListener("click", () => openGoalModal());
-      document.getElementById("btn-next-verse").addEventListener("click", () => {
-        verseOffset = (verseOffset + 1) % BIBLE_VERSES.length;
+      const closeVerseMenu = () => document.getElementById("verse-menu-dropdown").classList.add("hidden");
+      const cycleVerse = () => {
+        verseOffset = (verseOffset + 1) % VERSE_REFERENCES.length;
         renderDailyVerse();
+      };
+
+      document.getElementById("btn-next-verse").addEventListener("click", cycleVerse);
+      document.getElementById("btn-save-verse").addEventListener("click", toggleSaveCurrentVerse);
+      document.getElementById("btn-verse-menu").addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.getElementById("verse-menu-dropdown").classList.toggle("hidden");
+      });
+      document.getElementById("vm-save-toggle").addEventListener("click", () => {
+        toggleSaveCurrentVerse();
+        closeVerseMenu();
+      });
+      document.getElementById("vm-view-saved").addEventListener("click", () => {
+        closeVerseMenu();
+        renderSavedQuotesModal();
+        document.getElementById("saved-quotes-modal").classList.remove("hidden");
+      });
+      document.getElementById("vm-copy-quote").addEventListener("click", () => {
+        if (currentRenderedVerse) copyTextSafe(`"${currentRenderedVerse.text}" — ${currentRenderedVerse.ref}`);
+        closeVerseMenu();
+      });
+      document.getElementById("vm-next-verse").addEventListener("click", () => {
+        cycleVerse();
+        closeVerseMenu();
+      });
+      document.getElementById("vm-hide-card").addEventListener("click", () => {
+        try { localStorage.setItem(VERSE_HIDDEN_KEY, "1"); } catch (e) {}
+        closeVerseMenu();
+        renderDailyVerse();
+      });
+      document.getElementById("btn-show-verse-pill").addEventListener("click", () => {
+        try { localStorage.removeItem(VERSE_HIDDEN_KEY); } catch (e) {}
+        renderDailyVerse();
+      });
+      document.getElementById("btn-close-saved-quotes").addEventListener("click", () => {
+        document.getElementById("saved-quotes-modal").classList.add("hidden");
+      });
+      document.getElementById("saved-quotes-modal").addEventListener("click", (e) => {
+        if (e.target.id === "saved-quotes-modal") document.getElementById("saved-quotes-modal").classList.add("hidden");
+      });
+      document.addEventListener("click", (e) => {
+        const menu = document.getElementById("verse-menu-dropdown");
+        const btn = document.getElementById("btn-verse-menu");
+        if (menu && !menu.classList.contains("hidden") && !menu.contains(e.target) && btn && !btn.contains(e.target)) {
+          closeVerseMenu();
+        }
       });
 
       // Performance chart timeframe pills (1W / 1M / 6M / 1Y)
