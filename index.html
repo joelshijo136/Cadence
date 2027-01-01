@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -221,6 +222,42 @@
       border-color: color-mix(in srgb, var(--level-end) 55%, transparent);
       background: linear-gradient(135deg, color-mix(in srgb, var(--level-start) 40%, transparent), color-mix(in srgb, var(--level-end) 28%, transparent));
       box-shadow: 0 0 14px color-mix(in srgb, var(--level-glow) 60%, transparent);
+    }
+
+    .avatar-3d-card {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 1.1rem;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, rgba(168, 85, 247, 0.24), rgba(14, 10, 23, 0.96) 72%);
+      border: 1.5px solid color-mix(in srgb, var(--level-end) 48%, transparent);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), 0 0 18px color-mix(in srgb, var(--level-glow) 45%, transparent);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .avatar-3d-card { width: 78px; height: 78px; }
+    }
+    .avatar-3d-card:hover {
+      transform: translateY(-2px) scale(1.03);
+      border-color: var(--level-end);
+    }
+    .avatar-3d-card canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    body.minimal-mode.minimal-light .avatar-3d-card {
+      background: radial-gradient(circle at 50% 25%, #e4e4e7, #f4f4f5 75%) !important;
+      border-color: #d4d4d8 !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06) !important;
+    }
+    body.minimal-mode.minimal-dark .avatar-3d-card {
+      background: radial-gradient(circle at 50% 25%, #27272a, #111113 75%) !important;
+      border-color: #3f3f46 !important;
+      box-shadow: none !important;
     }
 
     .fade-in {
@@ -575,20 +612,32 @@
       <!-- ==================== SCREEN 1: TODAY ==================== -->
       <section id="view-today" class="fade-in space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Today</h1>
-            <p id="today-subtitle" class="text-sm text-[#9e93b8] mt-0.5">Stay consistent, one day at a time.</p>
+          <div class="flex items-center justify-between sm:justify-start gap-3">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Today</h1>
+              <p id="today-subtitle" class="text-sm text-[#9e93b8] mt-0.5">Stay consistent, one day at a time.</p>
+            </div>
+            <!-- Mobile Top-Right 3D Character Slot -->
+            <button type="button" id="wayne-avatar-mobile" class="avatar-3d-card sm:hidden" title="Your 3D avatar — tap for status" aria-label="Interactive 3D character avatar">
+              <div id="wayne-canvas-mobile" class="w-full h-full"></div>
+            </button>
           </div>
-          <div class="flex items-center gap-1.5 self-start sm:self-auto card-soft p-1">
-            <button id="btn-prev-day" class="p-2 rounded-lg hover:bg-white/10 text-[#c7bddb] hover:text-white transition" aria-label="Previous day">
-              <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            </button>
-            <button id="btn-reset-day" class="px-3 py-1.5 rounded-lg text-xs font-medium text-white hover:bg-white/10 transition min-w-[136px] text-center flex items-center justify-center gap-1.5" title="Open calendar">
-              <i data-lucide="calendar" class="w-3.5 h-3.5 opacity-80"></i>
-              <span id="btn-reset-day-label">Today</span>
-            </button>
-            <button id="btn-next-day" class="p-2 rounded-lg hover:bg-white/10 text-[#c7bddb] hover:text-white transition" aria-label="Next day">
-              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          <div class="flex items-center gap-3 self-start sm:self-auto">
+            <div class="flex items-center gap-1.5 card-soft p-1">
+              <button id="btn-prev-day" class="p-2 rounded-lg hover:bg-white/10 text-[#c7bddb] hover:text-white transition" aria-label="Previous day">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button id="btn-reset-day" class="px-3 py-1.5 rounded-lg text-xs font-medium text-white hover:bg-white/10 transition min-w-[136px] text-center flex items-center justify-center gap-1.5" title="Open calendar">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 opacity-80"></i>
+                <span id="btn-reset-day-label">Today</span>
+              </button>
+              <button id="btn-next-day" class="p-2 rounded-lg hover:bg-white/10 text-[#c7bddb] hover:text-white transition" aria-label="Next day">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <!-- Desktop Top-Right 3D Character Slot -->
+            <button type="button" id="wayne-avatar-desktop" class="avatar-3d-card hidden sm:block" title="Your 3D avatar — tap for status" aria-label="Interactive 3D character avatar">
+              <div id="wayne-canvas-desktop" class="w-full h-full"></div>
             </button>
           </div>
         </div>
@@ -1435,6 +1484,7 @@
       const stop2 = document.getElementById("ring-stop-2");
       if (stop1) stop1.setAttribute("stop-color", c.startMix);
       if (stop2) stop2.setAttribute("stop-color", c.endMix);
+      if (typeof updateAvatarRimLights === "function") updateAvatarRimLights();
 
       return c;
     }
@@ -3330,6 +3380,255 @@
       });
     }
 
+    /* -------------------- 3D Character Avatar (Stylized Dark-Suit Gentleman) -------------------- */
+    let avatar3d = {
+      scenes: [],
+      mouseX: 0,
+      mouseY: 0,
+      nodTime: 0,
+      rafId: null
+    };
+
+    function createStylizedSuitAvatar(containerId) {
+      const el = document.getElementById(containerId);
+      if (!el || !window.THREE) return null;
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
+      } catch (e) {
+        el.innerHTML = '<div class="w-full h-full flex items-center justify-center text-white/70 text-xl font-bold">W</div>';
+        return null;
+      }
+
+      const w = Math.max(68, el.clientWidth || 78);
+      const h = Math.max(68, el.clientHeight || 78);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      el.innerHTML = "";
+      el.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
+      camera.position.set(0, 1.38, 4.15);
+
+      // Lighting (rim lights dynamically match active Cadence theme)
+      const amb = new THREE.AmbientLight(0xd8d0e8, 0.55);
+      scene.add(amb);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+      keyLight.position.set(2.2, 3.2, 3.4);
+      scene.add(keyLight);
+
+      const rimLeft = new THREE.PointLight(0xa855f7, 2.2, 12);
+      rimLeft.position.set(-2.6, 2.0, -1.0);
+      scene.add(rimLeft);
+
+      const rimRight = new THREE.PointLight(0xe879f9, 1.8, 12);
+      rimRight.position.set(2.6, 1.4, -0.8);
+      scene.add(rimRight);
+
+      // Materials
+      const suitMat = new THREE.MeshStandardMaterial({ color: 0x16161d, roughness: 0.62, metalness: 0.15 });
+      const lapelMat = new THREE.MeshStandardMaterial({ color: 0x0e0e14, roughness: 0.45, metalness: 0.25 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf1f1f5, roughness: 0.72, metalness: 0.02 });
+      const tieMat = new THREE.MeshStandardMaterial({ color: 0x1d1a26, roughness: 0.35, metalness: 0.32 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xdfb296, roughness: 0.58, metalness: 0.05 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x111117, roughness: 0.42, metalness: 0.22 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x121318, roughness: 0.2, metalness: 0.3 });
+
+      const root = new THREE.Group();
+      scene.add(root);
+
+      // Tailored Shoulders & Chest
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.15, 0.78), suitMat);
+      torso.position.set(0, 0.12, 0);
+      root.add(torso);
+
+      const leftShoulder = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 12), suitMat);
+      leftShoulder.scale.set(1.05, 0.85, 0.85);
+      leftShoulder.position.set(-0.74, 0.42, 0);
+      root.add(leftShoulder);
+
+      const rightShoulder = leftShoulder.clone();
+      rightShoulder.position.x = 0.74;
+      root.add(rightShoulder);
+
+      // Crisp White Shirt V-Collar
+      const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.62, 0.2), shirtMat);
+      shirt.position.set(0, 0.48, 0.33);
+      root.add(shirt);
+
+      // Sleek Dark Tie
+      const tie = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.52, 4), tieMat);
+      tie.rotation.z = Math.PI;
+      tie.rotation.y = Math.PI / 4;
+      tie.position.set(0, 0.38, 0.44);
+      root.add(tie);
+
+      const knot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.09), tieMat);
+      knot.position.set(0, 0.64, 0.44);
+      root.add(knot);
+
+      // Suit Peaked Lapels
+      const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.14), lapelMat);
+      lapelL.position.set(-0.28, 0.42, 0.36);
+      lapelL.rotation.z = -0.24;
+      root.add(lapelL);
+
+      const lapelR = lapelL.clone();
+      lapelR.position.x = 0.28;
+      lapelR.rotation.z = 0.24;
+      root.add(lapelR);
+
+      // Head Pivot Group (rotates toward cursor & nods on click)
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 0.86, 0);
+      root.add(headGroup);
+
+      // Neck
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.22, 0.36, 16), skinMat);
+      neck.position.set(0, 0.0, 0);
+      headGroup.add(neck);
+
+      // Sculpted Head & Sharp Jawline
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.48, 22, 20), skinMat);
+      head.scale.set(0.88, 1.05, 0.92);
+      head.position.set(0, 0.55, 0.02);
+      headGroup.add(head);
+
+      const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.30, 0.50), skinMat);
+      jaw.position.set(0, 0.28, 0.11);
+      headGroup.add(jaw);
+
+      // Nose bridge
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.22, 4), skinMat);
+      nose.rotation.x = Math.PI / 2;
+      nose.rotation.z = Math.PI / 4;
+      nose.position.set(0, 0.50, 0.45);
+      headGroup.add(nose);
+
+      // Calm Eyes & Confident Brows
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), eyeMat);
+      eyeL.position.set(-0.145, 0.57, 0.39);
+      headGroup.add(eyeL);
+
+      const eyeR = eyeL.clone();
+      eyeR.position.x = 0.145;
+      headGroup.add(eyeR);
+
+      const browL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.036, 0.05), hairMat);
+      browL.position.set(-0.15, 0.65, 0.39);
+      browL.rotation.z = -0.10;
+      headGroup.add(browL);
+
+      const browR = browL.clone();
+      browR.position.x = 0.15;
+      browR.rotation.z = 0.10;
+      headGroup.add(browR);
+
+      // Subtle Ears
+      const earL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), skinMat);
+      earL.scale.set(0.45, 1.0, 0.7);
+      earL.position.set(-0.41, 0.52, -0.01);
+      headGroup.add(earL);
+
+      const earR = earL.clone();
+      earR.position.x = 0.41;
+      headGroup.add(earR);
+
+      // Swept-back Classic Dark Hair
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.50, 20, 16), hairMat);
+      hairCap.scale.set(0.92, 0.78, 0.96);
+      hairCap.position.set(0, 0.74, -0.03);
+      headGroup.add(hairCap);
+
+      const hairFront = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.34), hairMat);
+      hairFront.position.set(0, 0.94, 0.22);
+      hairFront.rotation.x = -0.22;
+      headGroup.add(hairFront);
+
+      const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.36, 0.24), hairMat);
+      sideL.position.set(-0.39, 0.66, 0.04);
+      headGroup.add(sideL);
+
+      const sideR = sideL.clone();
+      sideR.position.x = 0.39;
+      headGroup.add(sideR);
+
+      // Slight brooding angle
+      root.position.y = -0.04;
+
+      return { renderer, scene, camera, root, headGroup, rimLeft, rimRight, el };
+    }
+
+    function updateAvatarRimLights() {
+      const pal = resolveActivePalette(new Date());
+      const [r1, g1, b1] = colorToRgb(pal.startMix || "#a855f7");
+      const [r2, g2, b2] = colorToRgb(pal.endMix || "#e879f9");
+      const c1 = (r1 << 16) | (g1 << 8) | b1;
+      const c2 = (r2 << 16) | (g2 << 8) | b2;
+      const intensity = themePrefs.minimalMode ? 1.1 : 2.3;
+      avatar3d.scenes.forEach(s => {
+        s.rimLeft.color.setHex(c1);
+        s.rimRight.color.setHex(c2);
+        s.rimLeft.intensity = intensity;
+        s.rimRight.intensity = intensity * 0.85;
+      });
+    }
+
+    function initWayneAvatars() {
+      if (!window.THREE) return;
+      avatar3d.scenes = [];
+      const desktop = createStylizedSuitAvatar("wayne-canvas-desktop");
+      const mobile = createStylizedSuitAvatar("wayne-canvas-mobile");
+      if (desktop) avatar3d.scenes.push(desktop);
+      if (mobile) avatar3d.scenes.push(mobile);
+      updateAvatarRimLights();
+
+      const onMove = (e) => {
+        avatar3d.mouseX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+        avatar3d.mouseY = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+      };
+      window.addEventListener("pointermove", onMove, { passive: true });
+
+      const onAvatarTap = () => {
+        avatar3d.nodTime = 1.0;
+        const y = getYearStats();
+        const st = getStreaks();
+        const quotes = [
+          `Day ${y.dayOfYear} · Stay disciplined.`,
+          `${st.current}d streak · Keep moving forward.`,
+          "Focus. Execute. Repeat."
+        ];
+        showToast(quotes[y.dayOfYear % quotes.length]);
+      };
+      const db = document.getElementById("wayne-avatar-desktop");
+      const mb = document.getElementById("wayne-avatar-mobile");
+      if (db) db.addEventListener("click", onAvatarTap);
+      if (mb) mb.addEventListener("click", onAvatarTap);
+
+      if (avatar3d.rafId) cancelAnimationFrame(avatar3d.rafId);
+      const clock = new THREE.Clock();
+      function animate() {
+        avatar3d.rafId = requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        if (avatar3d.nodTime > 0) avatar3d.nodTime = Math.max(0, avatar3d.nodTime - 0.03);
+        const nod = Math.sin(avatar3d.nodTime * Math.PI * 2) * 0.16 * avatar3d.nodTime;
+
+        avatar3d.scenes.forEach(s => {
+          if (!s.el || s.el.offsetParent === null) return;
+          s.root.position.y = -0.04 + Math.sin(t * 1.4) * 0.025;
+          const targetY = avatar3d.mouseX * 0.34 + Math.sin(t * 0.55) * 0.08;
+          const targetX = avatar3d.mouseY * 0.16 + nod;
+          s.headGroup.rotation.y += (targetY - s.headGroup.rotation.y) * 0.08;
+          s.headGroup.rotation.x += (targetX - s.headGroup.rotation.x) * 0.08;
+          s.renderer.render(s.scene, s.camera);
+        });
+      }
+      animate();
+    }
+
     /* -------------------- Init -------------------- */
     function init() {
       loadThemePrefs();
@@ -3350,6 +3649,7 @@
       bindEvents();
       renderAll();
       initFirebaseIfConfigured();
+      initWayneAvatars();
       if (window.__cadenceYearTimer) clearInterval(window.__cadenceYearTimer);
       window.__cadenceYearTimer = setInterval(() => {
         renderYearAndSidebar();
