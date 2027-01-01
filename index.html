@@ -1533,7 +1533,7 @@
         }
       });
       logs[today] = todayLog;
-      return { goals, logs };
+      return { goals, logs, isDemo: true };
     }
 
     /* -------------------- Persistence -------------------- */
@@ -1719,6 +1719,7 @@
           at: new Date().toISOString()
         };
       }
+      delete state.isDemo;
       saveLocal();
       renderAll();
       await syncLogToCloud(dateKey);
@@ -1761,6 +1762,7 @@
         showToast("Goal added");
       }
 
+      delete state.isDemo;
       saveLocal();
       closeGoalModal();
       renderAll();
@@ -2946,7 +2948,7 @@
 
       try {
         const existingGoals = await getDocs(collection(fb.db, "users", uid, "goals"));
-        const hasLocal = localSnapshot && (localSnapshot.goals.length > 0 || Object.keys(localSnapshot.logs || {}).length > 0);
+        const hasLocal = localSnapshot && !localSnapshot.isDemo && (localSnapshot.goals.length > 0 || Object.keys(localSnapshot.logs || {}).length > 0);
         if (hasLocal && existingGoals.empty) {
           document.getElementById("migration-banner").classList.remove("hidden");
         }
@@ -2955,8 +2957,9 @@
       fb.unsubGoals = onSnapshot(collection(fb.db, "users", uid, "goals"), (snap) => {
         const cloudGoals = [];
         snap.forEach(d => cloudGoals.push(d.data()));
-        if (cloudGoals.length > 0 || document.getElementById("migration-banner").classList.contains("hidden")) {
+        if (document.getElementById("migration-banner").classList.contains("hidden") || cloudGoals.length > 0) {
           state.goals = cloudGoals;
+          delete state.isDemo;
           saveLocal();
           renderAll();
         }
@@ -3307,10 +3310,14 @@
     function init() {
       loadThemePrefs();
       const saved = loadLocal();
-      if (saved) state = saved;
-      else {
-        state = buildDemoData();
-        saveLocal();
+      if (saved && !saved.isDemo) {
+        state = { goals: saved.goals || [], logs: saved.logs || {} };
+      } else {
+        // Start clean with no fake demo goals so real user data never gets mixed or reset to demo
+        state = { goals: [], logs: {} };
+        if (saved && saved.isDemo) {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        }
       }
       bindEvents();
       renderAll();
