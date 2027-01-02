@@ -1244,6 +1244,25 @@
           <div id="today-task-list" class="space-y-2.5"></div>
         </div>
 
+        <!-- Additional Goals Card (empty each day, untracked one-off tasks) -->
+        <div id="additional-goals-card" class="card p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="text-base font-semibold text-white">Additional goals</h2>
+              <p class="text-xs text-[#9e93b8] mt-0.5">Quick one-off tasks for this day · Not tracked</p>
+            </div>
+            <span id="additional-goals-count" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/5 text-[#9e93b8] border border-white/10 shrink-0">0</span>
+          </div>
+          <form id="additional-goal-form" class="flex items-center gap-2">
+            <input id="additional-goal-input" type="text" maxlength="120" placeholder="Add a quick task for this day..." class="flex-1 min-w-0 rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2 text-xs sm:text-sm text-white placeholder-[#9e93b8]/70 focus:outline-none focus:border-purple-400/60 transition" />
+            <button type="submit" class="purple-btn text-xs font-semibold px-3.5 py-2 rounded-xl shrink-0 flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add</span>
+            </button>
+          </form>
+          <div id="additional-goals-list" class="space-y-2"></div>
+        </div>
+
         <!-- Daily Water Intake Card -->
         <div id="water-tracker-card" class="card p-5 space-y-4">
           <div class="flex items-center justify-between gap-3">
@@ -1735,7 +1754,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <h2 class="text-base font-semibold text-white">All Updates</h2>
-                    <span id="all-updates-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full level-pill">v2.9</span>
+                    <span id="all-updates-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full level-pill">v3.0</span>
                   </div>
                   <p class="text-xs text-[#9e93b8] mt-0.5 truncate">Full history of features, fixes, and future changes</p>
                 </div>
@@ -3047,6 +3066,7 @@
 
     function isGoalScheduledOn(goal, dateKey) {
       if (!goal) return false;
+      if (goal.createdAt && dateKey < goal.createdAt) return false;
       if (goal.deleted && (!goal.deletedAt || dateKey >= goal.deletedAt)) return false;
       if (goal.archived && (!goal.archivedAt || dateKey >= goal.archivedAt)) return false;
       const dow = parseDateKey(dateKey).getDay();
@@ -4062,7 +4082,7 @@
           days,
           archived: false,
           archivedAt: null,
-          createdAt: toDateKey(new Date())
+          createdAt: (selectedDate && selectedDate > toDateKey(new Date())) ? selectedDate : toDateKey(new Date())
         };
         state.goals.unshift(savedGoal);
         showToast("Goal added");
@@ -4539,6 +4559,21 @@
 
     // App Changelog — add every future update at the top of this list
     const APP_UPDATES = [
+      {
+        version: "v3.0",
+        date: "Jan 2, 2027",
+        title: "Future-Only Goals, Additional Goals & Motion Polish",
+        items: [
+          "New goals now only apply from the day you create them onward — they never alter past days, heatmaps, or historical completion rates.",
+          "Added an 'Additional goals' section right below the Daily checklist on Today for quick, untracked daily tasks (starts empty each day and doesn't affect streaks or %).",
+          "Checkmark draw animation and sliding strike-through when completing a goal.",
+          "Gliding progress ring percentage counter that animates smoothly only when the value changes.",
+          "4-tier streak flame that grows and shifts color (0: grey, 1–6: yellow, 7–29: orange, 30+: pink).",
+          "Soft fade-and-slide page transitions between Today, Progress, Goals, and Settings, plus a staggered heatmap wave when opening Progress.",
+          "Glowing badge unlock pop-up at 7, 30, and 60 streak days (shown once per cycle, persisted locally).",
+          "Subtle device-time ambient background (morning light 5–11am, twinkling night stars 7pm–5am), disabled in Minimal Mode and prefers-reduced-motion."
+        ]
+      },
       {
         version: "v2.9",
         date: "Jan 2, 2027",
@@ -5193,6 +5228,96 @@
       confettiRAF = requestAnimationFrame(tick);
     }
 
+    const ADDITIONAL_GOALS_KEY = "cadence_additional_goals_v1";
+
+    function loadAdditionalGoalsMap() {
+      try {
+        const raw = localStorage.getItem(ADDITIONAL_GOALS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAdditionalGoalsMap(map) {
+      try { localStorage.setItem(ADDITIONAL_GOALS_KEY, JSON.stringify(map || {})); } catch (e) {}
+    }
+
+    function getAdditionalGoalsForDate(dateKey) {
+      const map = loadAdditionalGoalsMap();
+      return Array.isArray(map[dateKey]) ? map[dateKey] : [];
+    }
+
+    function addAdditionalGoal(text) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      const map = loadAdditionalGoalsMap();
+      if (!Array.isArray(map[selectedDate])) map[selectedDate] = [];
+      map[selectedDate].push({
+        id: "ag_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        text: clean,
+        done: false
+      });
+      saveAdditionalGoalsMap(map);
+      renderAdditionalGoals();
+    }
+
+    function toggleAdditionalGoal(id) {
+      const map = loadAdditionalGoalsMap();
+      const list = Array.isArray(map[selectedDate]) ? map[selectedDate] : [];
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      map[selectedDate] = list;
+      saveAdditionalGoalsMap(map);
+      renderAdditionalGoals();
+    }
+
+    function removeAdditionalGoal(id) {
+      const map = loadAdditionalGoalsMap();
+      const list = Array.isArray(map[selectedDate]) ? map[selectedDate] : [];
+      const next = list.filter(x => x.id !== id);
+      if (next.length > 0) map[selectedDate] = next;
+      else delete map[selectedDate];
+      saveAdditionalGoalsMap(map);
+      renderAdditionalGoals();
+    }
+
+    function renderAdditionalGoals() {
+      const listEl = document.getElementById("additional-goals-list");
+      const countEl = document.getElementById("additional-goals-count");
+      if (!listEl) return;
+      const items = getAdditionalGoalsForDate(selectedDate);
+      const doneCount = items.filter(x => x.done).length;
+      if (countEl) countEl.textContent = items.length ? `${doneCount}/${items.length}` : "0";
+      listEl.innerHTML = "";
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-xs text-[#9e93b8]/80 py-2">No additional goals for this day yet.</div>`;
+        return;
+      }
+      items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = `flex items-center justify-between gap-2.5 p-3 rounded-2xl border transition ${
+          item.done ? "bg-white/[0.04] border-white/[0.14]" : "bg-white/[0.02] border-white/[0.06]"
+        }`;
+        row.innerHTML = `
+          <button type="button" data-action="toggle" class="flex-1 min-w-0 flex items-center gap-2.5 text-left">
+            <span class="check-box shrink-0 ${item.done ? "checked" : ""}">
+              ${item.done ? '<svg class="w-3.5 h-3.5 text-[#0e0817]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ""}
+            </span>
+            <span class="text-sm truncate ${item.done ? "line-through text-[#c7bddb]" : "text-white"}">${escapeHtml(item.text)}</span>
+          </button>
+          <button type="button" data-action="remove" class="p-1.5 rounded-lg text-[#9e93b8] hover:text-rose-300 hover:bg-rose-500/15 transition shrink-0" title="Remove task" aria-label="Remove additional goal">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        `;
+        row.querySelector('[data-action="toggle"]').addEventListener("click", () => toggleAdditionalGoal(item.id));
+        row.querySelector('[data-action="remove"]').addEventListener("click", () => removeAdditionalGoal(item.id));
+        listEl.appendChild(row);
+      });
+    }
+
     function renderToday() {
       const streaks = getStreaks();
       const dayStats = getDayStats(selectedDate);
@@ -5257,6 +5382,7 @@
             <p class="text-xs text-[#9e93b8] mt-1">Add a goal or switch to another day.</p>
           </div>
         `;
+        renderAdditionalGoals();
         renderWaterCard();
         return;
       }
@@ -5299,6 +5425,7 @@
         container.appendChild(row);
       });
       attachDragReorder(container);
+      renderAdditionalGoals();
       renderWaterCard();
     }
 
@@ -6884,6 +7011,20 @@
         syncStatusState = "offline";
         updateSyncStatusUI();
       });
+
+      // Additional goals (untracked daily tasks)
+      const agForm = document.getElementById("additional-goal-form");
+      if (agForm) {
+        agForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = document.getElementById("additional-goal-input");
+          if (!input) return;
+          const val = input.value.trim();
+          if (!val) return;
+          addAdditionalGoal(val);
+          input.value = "";
+        });
+      }
 
       // Water intake controls
       document.getElementById("btn-water-plus").addEventListener("click", () => {
