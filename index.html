@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>cadence — Daily Goal Tracker</title>
+  <meta name="description" content="Personal daily goal, habit, hydration, mood, and calendar tracker with cloud sync across web and mobile devices." />
+  <meta name="theme-color" content="#0b0812" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="cadence" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -669,6 +675,142 @@
       100% { opacity: 1; }
     }
 
+    /* ==================== CALENDAR SCREEN (Reference Dashboard Style) ==================== */
+    .cal-day-tile {
+      position: relative;
+      min-height: 62px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 8px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      transition: transform 0.14s ease, border-color 0.18s ease, opacity 0.25s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .cal-day-tile { min-height: 82px; padding: 10px; }
+    }
+    .cal-day-tile:hover {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--level-end) 55%, transparent);
+    }
+    .cal-day-tile.cal-outside {
+      opacity: 0.26;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .cal-day-tile:active {
+      transform: scale(0.96);
+    }
+    .cal-day-tile.cal-enter {
+      opacity: 0;
+      transform: translateY(8px) scale(0.95);
+      animation: calTilePop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes calTilePop {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cal-day-tile.cal-today {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      box-shadow: 0 0 0 2px var(--level-end), 0 0 18px color-mix(in srgb, var(--level-end) 34%, transparent);
+      animation: calTodayGlow 3.2s ease-in-out infinite;
+    }
+    .cal-day-tile.cal-today.cal-enter {
+      animation: calTilePop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards, calTodayGlow 3.2s 0.35s ease-in-out infinite;
+    }
+    .cal-day-tile.cal-past-crossed.cal-enter {
+      animation: calTilePopPast 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes calTilePopPast {
+      to { opacity: 0.68; transform: translateY(0) scale(1); }
+    }
+    @keyframes calTodayGlow {
+      0%, 100% { box-shadow: 0 0 0 2px var(--level-end), 0 0 14px color-mix(in srgb, var(--level-end) 28%, transparent); }
+      50% { box-shadow: 0 0 0 2.5px var(--level-end), 0 0 26px color-mix(in srgb, var(--level-end) 52%, transparent); }
+    }
+    .cal-day-tile.cal-past-crossed {
+      opacity: 0.68;
+      background: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--level-start) 18%, transparent) 0%,
+        color-mix(in srgb, var(--level-end) 10%, transparent) 100%
+      );
+      border-color: color-mix(in srgb, var(--level-start) 26%, transparent);
+    }
+    .cal-day-tile.cal-custom-colored.cal-past-crossed {
+      filter: saturate(0.75) brightness(0.84);
+    }
+    .cal-day-tile.cal-past-crossed:hover {
+      opacity: 0.98;
+      filter: none;
+      transform: translateY(-2px);
+    }
+    .cal-dot-live {
+      animation: calDotPulse 2.8s ease-in-out infinite;
+    }
+    @keyframes calDotPulse {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.22); opacity: 1; }
+    }
+    .cal-event-card.cal-card-enter {
+      opacity: 0;
+      transform: translateX(10px);
+      animation: calCardSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes calCardSlide {
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .cal-nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--level-start);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .cal-nav-btn:hover { filter: brightness(1.1); }
+    .cal-nav-btn:active { transform: scale(0.93); }
+    .cal-event-card {
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 12px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .cal-event-card:hover {
+      background: rgba(255, 255, 255, 0.065);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .cal-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .cal-swatch:hover { transform: scale(1.1); }
+    .cal-swatch.active { border-color: #ffffff; transform: scale(1.12); }
+
+    body.minimal-mode.minimal-light .cal-day-tile {
+      background: #ffffff;
+      border-color: #e4e4e7;
+    }
+    body.minimal-mode.minimal-light .cal-day-tile.cal-past-crossed {
+      background: rgba(24, 24, 27, 0.06);
+      border-color: rgba(24, 24, 27, 0.14);
+    }
+    body.minimal-mode.minimal-light .cal-event-card {
+      background: #ffffff;
+      border-color: #e4e4e7;
+    }
+
     /* Disable all motion & ambient layers in Minimal Mode and prefers-reduced-motion */
     body.minimal-mode #tod-ambient-bg { display: none !important; }
     body.minimal-mode .page-enter,
@@ -676,7 +818,11 @@
     body.minimal-mode .check-draw-svg.just-checked polyline,
     body.minimal-mode .task-title-wrap.just-checked::after,
     body.minimal-mode .heatmap-cell.wave-in,
-    body.minimal-mode #badge-unlock-popup {
+    body.minimal-mode #badge-unlock-popup,
+    body.minimal-mode .cal-day-tile.cal-enter,
+    body.minimal-mode .cal-day-tile.cal-today,
+    body.minimal-mode .cal-dot-live,
+    body.minimal-mode .cal-event-card.cal-card-enter {
       animation: none !important;
       opacity: 1 !important;
       transform: none !important;
@@ -694,7 +840,11 @@
       .heatmap-cell.wave-in,
       #badge-unlock-popup,
       .celebrate-glow-pulse,
-      .water-bar-fill::after {
+      .water-bar-fill::after,
+      .cal-day-tile.cal-enter,
+      .cal-day-tile.cal-today,
+      .cal-dot-live,
+      .cal-event-card.cal-card-enter {
         animation: none !important;
         transition: none !important;
         opacity: 1 !important;
@@ -988,6 +1138,10 @@
           <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
           <span>Progress</span>
         </button>
+        <button data-tab="calendar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <span>Calendar</span>
+        </button>
         <button data-tab="goals" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left">
           <i data-lucide="target" class="w-4 h-4"></i>
           <span>Goals</span>
@@ -1108,7 +1262,8 @@
               <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--level-end);">Completion</div>
               <div id="today-status-title" class="text-lg font-bold text-white mt-1 leading-snug">Ready to start</div>
               <div id="today-done-sub" class="text-xs text-[#9e93b8] mt-1.5">Check off today's goals</div>
-              <div id="today-smart-msg" class="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full max-w-full leading-tight">Add a goal to start</div>
+              <div id="today-smart-msg" class="hidden mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full max-w-full leading-tight"></div>
+              <button type="button" id="today-cal-reminder" class="hidden mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full max-w-full leading-tight bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-[#e9e4f5] transition active:scale-95 text-left" title="View in Calendar"></button>
             </div>
           </div>
 
@@ -1543,6 +1698,74 @@
         </div>
       </section>
 
+      <!-- ==================== SCREEN: CALENDAR ==================== -->
+      <section id="view-calendar" class="hidden fade-in space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Calendar</h1>
+            <p class="text-sm text-[#9e93b8] mt-0.5">Mark days, write notes, add events, and assign custom colors.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button id="btn-toggle-cal-strike" type="button" role="switch" aria-checked="true" class="ghost-btn text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-2" title="Softly tint past days with your active theme color">
+              <i data-lucide="layers" class="w-3.5 h-3.5" style="color: var(--level-end);"></i>
+              <span>Past days</span>
+              <span id="cal-strike-pill" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full level-pill">ON</span>
+            </button>
+            <button id="btn-cal-import-ics" type="button" class="ghost-btn text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5" title="Import events from a .ics calendar file">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Import .ics</span>
+            </button>
+            <button id="btn-cal-export-ics" type="button" class="ghost-btn text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5" title="Export all events to a Google Calendar-compatible .ics file">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export .ics</span>
+            </button>
+            <input id="input-import-ics" type="file" accept=".ics,text/calendar" class="hidden" />
+            <button id="btn-cal-page-today" type="button" class="ghost-btn text-xs font-medium px-3 py-2 rounded-xl">Today</button>
+            <button id="btn-cal-new-event" type="button" class="purple-btn text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>New event</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Main Calendar Grid Card -->
+          <div class="lg:col-span-8 card p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-baseline gap-2 min-w-0">
+                <h2 id="cal-page-month-label" class="text-lg sm:text-xl font-bold text-white truncate">January</h2>
+                <span id="cal-page-year-label" class="text-lg sm:text-xl font-medium text-[#9e93b8]">2027</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-cal-page-prev" type="button" class="cal-nav-btn" aria-label="Previous month">
+                  <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+                </button>
+                <button id="btn-cal-page-next" type="button" class="cal-nav-btn" aria-label="Next month">
+                  <i data-lucide="chevrons-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-[11px] font-semibold text-[#9e93b8] text-center">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            </div>
+            <div id="cal-page-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+          </div>
+
+          <!-- Right-Side Event List Panel (matches reference layout) -->
+          <div class="lg:col-span-4 card p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-white">Event List</h3>
+                <p id="cal-event-list-sub" class="text-xs text-[#9e93b8] mt-0.5">Marked days & events this month</p>
+              </div>
+              <span id="cal-event-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full level-pill">0</span>
+            </div>
+            <div id="cal-event-list" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-0.5"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- ==================== SCREEN 3: GOALS ==================== -->
       <section id="view-goals" class="hidden fade-in space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1754,7 +1977,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <h2 class="text-base font-semibold text-white">All Updates</h2>
-                    <span id="all-updates-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full level-pill">v3.0</span>
+                    <span id="all-updates-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full level-pill">v3.4</span>
                   </div>
                   <p class="text-xs text-[#9e93b8] mt-0.5 truncate">Full history of features, fixes, and future changes</p>
                 </div>
@@ -1768,7 +1991,7 @@
           <div class="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="text-sm font-semibold text-white">Reset sample data</div>
-              <div class="text-xs text-[#9e93b8] mt-0.5">Clear everything or restore starter goals and demo history (including last month).</div>
+              <div class="text-xs text-[#9e93b8] mt-0.5">Clear everything or load sample data across goals, water, moods, notes, quotes, and Calendar.</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button id="btn-restore-demo" class="ghost-btn text-xs px-3.5 py-2 rounded-xl">Load demo</button>
@@ -1877,7 +2100,7 @@
 
   <!-- Mobile Bottom Navigation Bar (4 screens only) -->
   <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#0e0a17]/95 backdrop-blur-xl border-t border-purple-400/15 px-2 py-2" aria-label="Mobile navigation">
-    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto">
       <button data-tab="today" class="nav-btn active flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-medium">
         <i data-lucide="check-circle-2" class="w-4 h-4"></i>
         <span>Today</span>
@@ -1885,6 +2108,10 @@
       <button data-tab="progress" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-medium">
         <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
         <span>Progress</span>
+      </button>
+      <button data-tab="calendar" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-medium">
+        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+        <span>Calendar</span>
       </button>
       <button data-tab="goals" class="nav-btn flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-medium">
         <i data-lucide="target" class="w-4 h-4"></i>
@@ -2021,6 +2248,70 @@
           <span id="day-detail-rest-label">Mark rest day</span>
         </button>
         <button type="button" id="btn-day-detail-open" class="purple-btn text-xs font-semibold px-4 py-2 rounded-xl">Open in Today</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CALENDAR DAY & EVENT EDITOR ==================== -->
+  <div id="cal-editor-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-5 sm:p-6 fade-in max-h-[88vh] flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <h3 id="cal-editor-title" class="text-lg font-bold text-white">Edit Day</h3>
+          <p id="cal-editor-sub" class="text-xs text-[#9e93b8] mt-0.5">Customize color, note, and events</p>
+        </div>
+        <button type="button" id="btn-close-cal-editor" class="p-1.5 rounded-lg text-[#9e93b8] hover:text-white hover:bg-white/10 transition" aria-label="Close calendar editor">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 overflow-y-auto pr-1 flex-1">
+        <!-- Custom Day Color Picker -->
+        <div class="card-soft p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-[#c7bddb]">Day Color</span>
+            <button type="button" id="btn-cal-clear-color" class="text-[11px] text-[#9e93b8] hover:text-white transition">Clear color</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="cal-swatch" data-color="#f9a8d4" style="background:#f9a8d4" title="Soft Pink"></button>
+            <button type="button" class="cal-swatch" data-color="#c084fc" style="background:#c084fc" title="Lavender"></button>
+            <button type="button" class="cal-swatch" data-color="#6366f1" style="background:#6366f1" title="Indigo"></button>
+            <button type="button" class="cal-swatch" data-color="#38bdf8" style="background:#38bdf8" title="Sky Blue"></button>
+            <button type="button" class="cal-swatch" data-color="#34d399" style="background:#34d399" title="Emerald"></button>
+            <button type="button" class="cal-swatch" data-color="#fbbf24" style="background:#fbbf24" title="Amber"></button>
+            <button type="button" class="cal-swatch" data-color="#fb7185" style="background:#fb7185" title="Rose"></button>
+            <label class="cal-swatch cursor-pointer flex items-center justify-center bg-white/10 border border-white/25 overflow-hidden" title="Pick any custom color">
+              <input id="cal-custom-color-input" type="color" value="#a855f7" class="w-10 h-10 -m-2 cursor-pointer border-0 bg-transparent" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Day Note -->
+        <div class="space-y-1.5">
+          <label for="cal-day-note-input" class="text-[11px] uppercase tracking-wider font-semibold text-[#c7bddb]">Day Note</label>
+          <textarea id="cal-day-note-input" rows="2" placeholder="Write something for this day..." class="w-full rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 text-xs sm:text-sm text-white placeholder-[#9e93b8]/70 focus:outline-none focus:border-purple-400/60 resize-none transition"></textarea>
+        </div>
+
+        <!-- Events List for Selected Day -->
+        <div class="space-y-2">
+          <div class="text-[11px] uppercase tracking-wider font-semibold text-[#c7bddb]">Events on this day</div>
+          <div id="cal-editor-events-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Add New Event Form -->
+        <form id="cal-add-event-form" class="card-soft p-3.5 space-y-2.5">
+          <div class="text-[11px] uppercase tracking-wider font-semibold text-[#c7bddb]">Add Event</div>
+          <input id="cal-event-title-input" type="text" maxlength="80" placeholder="Event title (e.g., Movie Night)" class="w-full rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 text-xs text-white placeholder-[#9e93b8]/70 focus:outline-none focus:border-purple-400/60" />
+          <div class="flex items-center gap-2">
+            <input id="cal-event-time-input" type="text" maxlength="30" placeholder="Time (optional, e.g., 7:00 PM)" class="flex-1 min-w-0 rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 text-xs text-white placeholder-[#9e93b8]/70 focus:outline-none focus:border-purple-400/60" />
+            <input id="cal-event-color-input" type="color" value="#f472b6" class="w-9 h-9 rounded-lg border border-white/15 bg-transparent cursor-pointer shrink-0" title="Event accent color" />
+            <button type="submit" class="purple-btn text-xs font-semibold px-3.5 py-2 rounded-xl shrink-0">Add</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-white/10 shrink-0">
+        <button type="button" id="btn-cal-save-day" class="purple-btn text-xs font-semibold px-4 py-2 rounded-xl">Done</button>
       </div>
     </div>
   </div>
@@ -3895,6 +4186,29 @@
         restDays,
         moodLogs,
         dailyNotes,
+        calendarEvents: (() => {
+          const lCal = l.calendarEvents && typeof l.calendarEvents === "object" ? l.calendarEvents : {};
+          const cCal = c.calendarEvents && typeof c.calendarEvents === "object" ? c.calendarEvents : {};
+          const out = {};
+          for (const k of new Set([...Object.keys(lCal), ...Object.keys(cCal)])) {
+            const le = lCal[k] || {};
+            const ce = cCal[k] || {};
+            const lNote = typeof le.note === "string" ? le.note.trim() : "";
+            const cNote = typeof ce.note === "string" ? ce.note.trim() : "";
+            const note = lNote && cNote ? (lNote === cNote ? cNote : `${lNote}\n\n${cNote}`) : (cNote || lNote);
+            const evSeen = new Set();
+            const events = [];
+            for (const ev of [...(Array.isArray(ce.events) ? ce.events : []), ...(Array.isArray(le.events) ? le.events : [])]) {
+              if (!ev || !ev.id || evSeen.has(ev.id)) continue;
+              evSeen.add(ev.id);
+              events.push(ev);
+            }
+            const color = ce.color || le.color || "";
+            if (color || note || events.length > 0) out[k] = { color, note, events };
+          }
+          return out;
+        })(),
+        calendarStrikePast: c.calendarStrikePast !== undefined ? Boolean(c.calendarStrikePast) : isCalStrikePastEnabled(),
         updatedAt: new Date().toISOString()
       };
     }
@@ -3908,6 +4222,8 @@
         restDays: loadRestDays(),
         moodLogs: loadMoodLogs(),
         dailyNotes: loadDailyNotes(),
+        calendarEvents: loadCalendarData(),
+        calendarStrikePast: isCalStrikePastEnabled(),
         updatedAt: new Date().toISOString()
       };
     }
@@ -3936,6 +4252,12 @@
       }
       if (data.dailyNotes && typeof data.dailyNotes === "object") {
         saveDailyNotes(data.dailyNotes);
+      }
+      if (data.calendarEvents && typeof data.calendarEvents === "object") {
+        saveCalendarData(data.calendarEvents);
+      }
+      if (data.calendarStrikePast !== undefined) {
+        try { localStorage.setItem(CALENDAR_STRIKE_PAST_KEY, data.calendarStrikePast ? "1" : "0"); } catch (e) {}
       }
     }
 
@@ -4560,6 +4882,48 @@
     // App Changelog — add every future update at the top of this list
     const APP_UPDATES = [
       {
+        version: "v3.4",
+        date: "Jan 2, 2027",
+        title: "Web Device Polish, Cross-Tab Sync & Escape Shortcuts",
+        items: [
+          "Added Escape key support to quickly close any open modal or menu on desktop/laptop browsers.",
+          "Added automatic cross-tab storage sync so changes update instantly if you have cadence open in multiple browser tabs.",
+          "Added web app meta tags (theme color, title, description, home-screen support) for a cleaner experience across desktop, tablet, and mobile browsers."
+        ]
+      },
+      {
+        version: "v3.3",
+        date: "Jan 2, 2027",
+        title: "Full Demo Data for Every New Feature & Soft Past-Day Wash",
+        items: [
+          "Load demo now populates sample data across all features: goals, 45-day history, 30-day water logs, saved quotes, rest days, moods & daily notes, today's Additional goals, and colorful Calendar events & reminders.",
+          "Calendar past days now use a soft theme-tinted low-opacity wash instead of a diagonal stroke line, automatically adapting to your active theme color.",
+          "Upgraded Calendar Firebase merge to combine marked days per date on first sign-in across devices."
+        ]
+      },
+      {
+        version: "v3.2",
+        date: "Jan 2, 2027",
+        title: "Calendar Event Reminders on Today & Lively Calendar Motion",
+        items: [
+          "Removed the 'Add a goal to kick off your day' text on Today — replaced with a clickable Calendar reminder pill showing today's event/note or upcoming events within the next 7 days.",
+          "Added subtle, lively Calendar animations: staggered tile entrance when opening Calendar or switching months, gentle glowing ring around today's tile, pulsing event dots, animated past-day stroke draw-in, and sliding Event List cards.",
+          "All Calendar animations automatically respect Minimal Mode and prefers-reduced-motion."
+        ]
+      },
+      {
+        version: "v3.1",
+        date: "Jan 2, 2027",
+        title: "New Calendar Screen with Custom Colors, Events & Past-Day Cross-Out",
+        items: [
+          "Added a dedicated Calendar tab between Progress and Goals on both desktop sidebar and mobile bottom navigation.",
+          "Dark rounded dashboard layout with Monday–Sunday tiles, colored event dots, inline event previews, and a right-hand Event List panel.",
+          "Tap any day to pick preset swatches or any custom hex color (with auto-contrast text), write a day note, and add or remove timed events.",
+          "Added a 'Past days' toggle in the Calendar header that crosses out ended days with a subtle stroke line and lower opacity.",
+          "Calendar colors, notes, events, and the past-day toggle sync to Firebase and are included in JSON backups."
+        ]
+      },
+      {
         version: "v3.0",
         date: "Jan 2, 2027",
         title: "Future-Only Goals, Additional Goals & Motion Polish",
@@ -5111,9 +5475,38 @@
     }
     let confettiRAF = null;
 
+    function getCalendarReminder(dateKey) {
+      const calData = loadCalendarData();
+      const todayEntry = calData[dateKey];
+      if (todayEntry) {
+        const events = Array.isArray(todayEntry.events) ? todayEntry.events : [];
+        if (events.length > 0) {
+          const first = events[0];
+          const extra = events.length > 1 ? ` (+${events.length - 1} more)` : "";
+          const timeStr = first.time ? ` · ${first.time}` : "";
+          return { text: `📅 ${first.title}${timeStr}${extra}`, targetDate: dateKey, color: first.color || todayEntry.color || "" };
+        }
+        if (todayEntry.note && todayEntry.note.trim()) {
+          const snippet = todayEntry.note.trim().slice(0, 38) + (todayEntry.note.trim().length > 38 ? "…" : "");
+          return { text: `📝 ${snippet}`, targetDate: dateKey, color: todayEntry.color || "" };
+        }
+      }
+      // Look ahead up to 7 days for an upcoming calendar event
+      for (let i = 1; i <= 7; i++) {
+        const futureKey = addDays(dateKey, i);
+        const entry = calData[futureKey];
+        if (!entry || !Array.isArray(entry.events) || entry.events.length === 0) continue;
+        const first = entry.events[0];
+        const whenLabel = i === 1 ? "Tomorrow" : `In ${i} days`;
+        const timeStr = first.time ? ` · ${first.time}` : "";
+        return { text: `🔔 ${whenLabel}: ${first.title}${timeStr}`, targetDate: futureKey, color: first.color || entry.color || "" };
+      }
+      return null;
+    }
+
     function getSmartMessage(dayStats, streaks, rest) {
       if (rest) return "Rest day active — streak protected ❄️";
-      if (dayStats.scheduledCount === 0) return "Add a goal to kick off your day";
+      if (dayStats.scheduledCount === 0) return "";
       const remainingForStreak = Math.max(0, streaks.minGoals - dayStats.totalCompleted);
       const remainingTotal = Math.max(0, dayStats.scheduledCount - dayStats.doneScheduledCount);
 
@@ -5226,6 +5619,727 @@
         }
       }
       confettiRAF = requestAnimationFrame(tick);
+    }
+
+    const CALENDAR_EVENTS_KEY = "cadence_calendar_events_v1";
+    const CALENDAR_STRIKE_PAST_KEY = "cadence_calendar_strike_past_v1";
+    let calPageMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let calEditorDateKey = null;
+    let calEditingEventId = null;
+    let shouldAnimateCalendar = false;
+
+    function loadCalendarData() {
+      try {
+        const raw = localStorage.getItem(CALENDAR_EVENTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCalendarData(map) {
+      try { localStorage.setItem(CALENDAR_EVENTS_KEY, JSON.stringify(map || {})); } catch (e) {}
+    }
+
+    function isCalStrikePastEnabled() {
+      try {
+        const val = localStorage.getItem(CALENDAR_STRIKE_PAST_KEY);
+        return val === null ? true : val === "1";
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function setCalStrikePastEnabled(enabled) {
+      try { localStorage.setItem(CALENDAR_STRIKE_PAST_KEY, enabled ? "1" : "0"); } catch (e) {}
+      syncPrefsToCloud();
+      renderCalendar();
+    }
+
+    function getContrastTextColor(hex) {
+      const m = String(hex || "").replace("#", "");
+      if (m.length !== 6) return "#ffffff";
+      const r = parseInt(m.slice(0, 2), 16);
+      const g = parseInt(m.slice(2, 4), 16);
+      const b = parseInt(m.slice(4, 6), 16);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum > 0.62 ? "#140a24" : "#ffffff";
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById("cal-page-grid");
+      const listEl = document.getElementById("cal-event-list");
+      const monthEl = document.getElementById("cal-page-month-label");
+      const yearEl = document.getElementById("cal-page-year-label");
+      const badgeEl = document.getElementById("cal-event-count-badge");
+      const strikeBtn = document.getElementById("btn-toggle-cal-strike");
+      const strikePill = document.getElementById("cal-strike-pill");
+      if (!grid || !listEl) return;
+
+      const strikePast = isCalStrikePastEnabled();
+      if (strikeBtn) strikeBtn.setAttribute("aria-checked", strikePast ? "true" : "false");
+      if (strikePill) {
+        strikePill.textContent = strikePast ? "ON" : "OFF";
+        strikePill.className = strikePast
+          ? "text-[10px] font-bold px-1.5 py-0.5 rounded-full level-pill"
+          : "text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/10 text-[#9e93b8]";
+      }
+
+      const year = calPageMonth.getFullYear();
+      const month = calPageMonth.getMonth();
+      const todayKey = toDateKey(new Date());
+      if (monthEl) monthEl.textContent = calPageMonth.toLocaleDateString(undefined, { month: "long" });
+      if (yearEl) yearEl.textContent = String(year);
+
+      const calData = loadCalendarData();
+      const firstOfMonth = new Date(year, month, 1);
+      const firstDow = (firstOfMonth.getDay() + 6) % 7; // Mon=0 .. Sun=6
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevMonthDays = new Date(year, month, 0).getDate();
+      const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+
+      grid.innerHTML = "";
+      const monthEventItems = [];
+
+      for (let i = 0; i < totalCells; i++) {
+        let cellYear = year, cellMonth = month, cellDay = 0, outside = false;
+        if (i < firstDow) {
+          outside = true;
+          const prevDt = new Date(year, month - 1, prevMonthDays - firstDow + 1 + i);
+          cellYear = prevDt.getFullYear();
+          cellMonth = prevDt.getMonth();
+          cellDay = prevDt.getDate();
+        } else if (i >= firstDow + daysInMonth) {
+          outside = true;
+          const nextDt = new Date(year, month + 1, i - firstDow - daysInMonth + 1);
+          cellYear = nextDt.getFullYear();
+          cellMonth = nextDt.getMonth();
+          cellDay = nextDt.getDate();
+        } else {
+          cellDay = i - firstDow + 1;
+        }
+
+        const key = `${cellYear}-${String(cellMonth + 1).padStart(2, "0")}-${String(cellDay).padStart(2, "0")}`;
+        const entry = calData[key] || {};
+        const events = Array.isArray(entry.events) ? entry.events : [];
+        const hasColor = Boolean(entry.color);
+        const hasNote = Boolean(entry.note && entry.note.trim());
+        const isToday = key === todayKey;
+        const isPast = key < todayKey;
+
+        if (!outside && (events.length > 0 || hasNote || hasColor)) {
+          if (events.length > 0) {
+            events.forEach(ev => monthEventItems.push({ key, ev, dayColor: entry.color || ev.color || "#a855f7", note: "" }));
+          } else {
+            monthEventItems.push({ key, ev: null, dayColor: entry.color || "#a855f7", note: entry.note || "" });
+          }
+        }
+
+        const animateCal = shouldAnimateCalendar && !isMotionDisabled();
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cal-day-tile ${outside ? "cal-outside" : ""} ${isToday ? "cal-today" : ""} ${isPast && strikePast ? "cal-past-crossed" : ""} ${hasColor ? "cal-custom-colored" : ""} ${animateCal ? "cal-enter" : ""}`;
+        if (animateCal) btn.style.animationDelay = `${Math.min(i, 34) * 12}ms`;
+        let textCol = "#e9e4f5";
+        if (hasColor) {
+          btn.style.background = entry.color;
+          btn.style.borderColor = entry.color;
+          textCol = getContrastTextColor(entry.color);
+        }
+
+        const dotsHtml = events.slice(0, 3).map((ev, dIdx) =>
+          `<span class="w-2 h-2 rounded-full shrink-0 cal-dot-live" style="background:${escapeHtml(ev.color || "#f472b6")}; animation-delay:${dIdx * 0.4}s"></span>`
+        ).join("");
+        const previewEv = events[0];
+        const previewHtml = previewEv
+          ? `<div class="hidden sm:flex items-center gap-1 min-w-0 w-full mt-auto">
+               <span class="w-0.5 h-3.5 rounded-full shrink-0" style="background:${escapeHtml(previewEv.color || "#38bdf8")}"></span>
+               <span class="text-[10px] font-medium truncate" style="color:${textCol}; opacity:0.9">${escapeHtml(previewEv.title)}</span>
+             </div>`
+          : (hasNote
+              ? `<div class="hidden sm:block text-[10px] truncate mt-auto" style="color:${textCol}; opacity:0.82">${escapeHtml(entry.note.trim())}</div>`
+              : "");
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xs sm:text-sm font-bold leading-none" style="color:${textCol}">${cellDay}</span>
+            ${hasNote && !previewEv ? `<span class="w-1.5 h-1.5 rounded-full" style="background:${hasColor ? textCol : "var(--level-end)"}"></span>` : ""}
+          </div>
+          ${previewHtml}
+          ${dotsHtml ? `<div class="flex items-center gap-1 mt-0.5">${dotsHtml}</div>` : ""}
+        `;
+        btn.addEventListener("click", () => openCalEditor(key));
+        grid.appendChild(btn);
+      }
+
+      // Render Right-Side Event List Panel
+      monthEventItems.sort((a, b) => a.key.localeCompare(b.key));
+      if (badgeEl) badgeEl.textContent = String(monthEventItems.length);
+      listEl.innerHTML = "";
+      if (monthEventItems.length === 0) {
+        listEl.innerHTML = `<div class="card-soft p-6 text-center text-xs text-[#9e93b8]">No marked days or events yet this month. Tap any date tile to add colors, notes, or events.</div>`;
+        return;
+      }
+
+      monthEventItems.forEach((item, idx) => {
+        const animateCard = shouldAnimateCalendar && !isMotionDisabled();
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `cal-event-card w-full text-left space-y-1.5 ${animateCard ? "cal-card-enter" : ""}`;
+        if (animateCard) card.style.animationDelay = `${Math.min(idx, 8) * 45}ms`;
+        const datePretty = parseDateKey(item.key).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+        const accent = item.ev ? (item.ev.color || item.dayColor) : item.dayColor;
+        const title = item.ev ? item.ev.title : (item.note.trim() || "Colored day");
+        const meta = item.ev && item.ev.time ? item.ev.time : (item.note.trim() ? "Day note" : "Marked day");
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold" style="color:${escapeHtml(accent)}">${escapeHtml(datePretty)}</span>
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${escapeHtml(accent)}"></span>
+          </div>
+          <div class="text-sm font-bold text-white truncate">${escapeHtml(title)}</div>
+          <div class="text-[11px] text-[#9e93b8] truncate">${escapeHtml(meta)}</div>
+          <div class="w-full h-1 rounded-full bg-white/10 overflow-hidden mt-1">
+            <div class="h-full rounded-full" style="width:72%; background:${escapeHtml(accent)}"></div>
+          </div>
+        `;
+        card.addEventListener("click", () => openCalEditor(item.key));
+        listEl.appendChild(card);
+      });
+      shouldAnimateCalendar = false;
+    }
+
+    function openCalEditor(dateKey) {
+      calEditorDateKey = dateKey;
+      calEditingEventId = null;
+      const modal = document.getElementById("cal-editor-modal");
+      if (!modal) return;
+      const data = loadCalendarData();
+      const entry = data[dateKey] || { color: "", note: "", events: [] };
+      document.getElementById("cal-editor-title").textContent = formatLongDate(dateKey);
+      document.getElementById("cal-day-note-input").value = entry.note || "";
+      document.getElementById("cal-event-title-input").value = "";
+      document.getElementById("cal-event-time-input").value = "";
+      document.querySelectorAll("#cal-editor-modal .cal-swatch[data-color]").forEach(sw => {
+        sw.classList.toggle("active", Boolean(entry.color && sw.dataset.color.toLowerCase() === entry.color.toLowerCase()));
+      });
+      if (entry.color) {
+        const picker = document.getElementById("cal-custom-color-input");
+        if (picker) picker.value = entry.color;
+      }
+      renderCalEditorEvents();
+      modal.classList.remove("hidden");
+      if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
+    }
+
+    function closeCalEditor() {
+      const modal = document.getElementById("cal-editor-modal");
+      if (modal) modal.classList.add("hidden");
+      calEditorDateKey = null;
+      calEditingEventId = null;
+    }
+
+    function renderCalEditorEvents() {
+      const container = document.getElementById("cal-editor-events-list");
+      if (!container || !calEditorDateKey) return;
+      const data = loadCalendarData();
+      const entry = data[calEditorDateKey] || {};
+      const events = Array.isArray(entry.events) ? entry.events : [];
+      container.innerHTML = "";
+      if (events.length === 0) {
+        container.innerHTML = `<div class="text-xs text-[#9e93b8] italic">No events added for this day yet.</div>`;
+        return;
+      }
+      events.forEach(ev => {
+        if (calEditingEventId === ev.id) {
+          const form = document.createElement("form");
+          form.className = "p-3 rounded-xl bg-white/[0.06] border border-purple-400/40 space-y-2";
+          form.innerHTML = `
+            <input type="text" data-edit-title maxlength="80" required value="${escapeHtml(ev.title || "")}" placeholder="Event title" class="w-full rounded-xl bg-white/[0.05] border border-white/15 px-3 py-1.5 text-xs text-white placeholder-[#9e93b8]/70 focus:outline-none focus:border-purple-400/70" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="date" data-edit-date required value="${escapeHtml(calEditorDateKey)}" class="w-full rounded-xl bg-white/[0.05] border border-white/15 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-purple-400/70" />
+              <input type="text" data-edit-time maxlength="30" value="${escapeHtml(ev.time || "")}" placeholder="Time (optional)" class="w-full rounded-xl bg-white/[0.05] border border-white/15 px-3 py-1.5 text-xs text-white placeholder-[#9e93b8]/70 focus:outline-none focus:border-purple-400/70" />
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <label class="flex items-center gap-2 text-[11px] text-[#c7bddb] cursor-pointer">
+                <input type="color" data-edit-color value="${escapeHtml(ev.color || "#f472b6")}" class="w-7 h-7 rounded-lg border border-white/15 bg-transparent cursor-pointer shrink-0" title="Event accent color" />
+                <span>Color</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-edit-cancel class="ghost-btn text-[11px] font-medium px-2.5 py-1.5 rounded-lg">Cancel</button>
+                <button type="submit" class="purple-btn text-[11px] font-semibold px-3 py-1.5 rounded-lg">Save</button>
+              </div>
+            </div>
+          `;
+          form.querySelector("[data-edit-cancel]").addEventListener("click", () => {
+            calEditingEventId = null;
+            renderCalEditorEvents();
+          });
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const newTitle = form.querySelector("[data-edit-title]").value.trim();
+            const newDate = form.querySelector("[data-edit-date]").value.trim();
+            const newTime = form.querySelector("[data-edit-time]").value.trim();
+            const newColor = form.querySelector("[data-edit-color]").value || "#f472b6";
+            if (!newTitle) {
+              showToast("Event title cannot be empty.");
+              return;
+            }
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
+              showToast("Please select a valid date.");
+              return;
+            }
+            const all = loadCalendarData();
+            const sourceEntry = all[calEditorDateKey] || { color: "", note: "", events: [] };
+            const sourceEvents = Array.isArray(sourceEntry.events) ? sourceEntry.events : [];
+            const idx = sourceEvents.findIndex(x => x.id === ev.id);
+            if (idx === -1) {
+              calEditingEventId = null;
+              renderCalEditorEvents();
+              return;
+            }
+            const updatedEv = Object.assign({}, sourceEvents[idx], {
+              id: sourceEvents[idx].id,
+              title: newTitle,
+              time: newTime,
+              color: newColor
+            });
+            if (newDate === calEditorDateKey) {
+              sourceEvents[idx] = updatedEv;
+              sourceEntry.events = sourceEvents;
+              all[calEditorDateKey] = sourceEntry;
+            } else {
+              sourceEvents.splice(idx, 1);
+              sourceEntry.events = sourceEvents;
+              if (!sourceEntry.color && !(sourceEntry.note && sourceEntry.note.trim()) && sourceEntry.events.length === 0) {
+                delete all[calEditorDateKey];
+              } else {
+                all[calEditorDateKey] = sourceEntry;
+              }
+              const targetEntry = all[newDate] || { color: "", note: "", events: [] };
+              if (!Array.isArray(targetEntry.events)) targetEntry.events = [];
+              targetEntry.events.push(updatedEv);
+              all[newDate] = targetEntry;
+            }
+            saveCalendarData(all);
+            syncPrefsToCloud();
+            calEditingEventId = null;
+            renderCalEditorEvents();
+            renderCalendar();
+            showToast(newDate === calEditorDateKey ? "Event updated" : `Event moved to ${formatLongDate(newDate)}`);
+          });
+          container.appendChild(form);
+          return;
+        }
+
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/[0.04] border border-white/10";
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${escapeHtml(ev.color || "#f472b6")}"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-white truncate">${escapeHtml(ev.title)}</div>
+              ${ev.time ? `<div class="text-[10px] text-[#9e93b8]">${escapeHtml(ev.time)}</div>` : ""}
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-edit="${escapeHtml(ev.id)}" class="p-1 rounded-lg text-[#9e93b8] hover:text-purple-200 hover:bg-purple-500/15 transition" title="Edit event" aria-label="Edit event">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+            </button>
+            <button type="button" data-remove="${escapeHtml(ev.id)}" class="p-1 rounded-lg text-[#9e93b8] hover:text-rose-300 hover:bg-rose-500/15 transition" title="Delete event" aria-label="Delete event">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        `;
+        row.querySelector("[data-edit]").addEventListener("click", () => {
+          calEditingEventId = ev.id;
+          renderCalEditorEvents();
+        });
+        row.querySelector("[data-remove]").addEventListener("click", () => {
+          if (calEditingEventId === ev.id) calEditingEventId = null;
+          const all = loadCalendarData();
+          const cur = all[calEditorDateKey] || { color: "", note: "", events: [] };
+          cur.events = (cur.events || []).filter(x => x.id !== ev.id);
+          if (!cur.color && !(cur.note && cur.note.trim()) && cur.events.length === 0) delete all[calEditorDateKey];
+          else all[calEditorDateKey] = cur;
+          saveCalendarData(all);
+          syncPrefsToCloud();
+          renderCalEditorEvents();
+          renderCalendar();
+        });
+        container.appendChild(row);
+      });
+    }
+
+    // ==================== CALENDAR .ICS IMPORT / EXPORT ====================
+    function escapeIcsText(str) {
+      return String(str || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/\r\n|\r|\n/g, "\\n")
+        .replace(/;/g, "\\;")
+        .replace(/,/g, "\\,");
+    }
+
+    function unescapeIcsText(str) {
+      return String(str || "")
+        .replace(/\\[nN]/g, "\n")
+        .replace(/\\,/g, ",")
+        .replace(/\\;/g, ";")
+        .replace(/\\\\/g, "\\");
+    }
+
+    function foldIcsLine(line) {
+      const encoder = new TextEncoder();
+      if (encoder.encode(line).length <= 75) return line;
+      const chunks = [];
+      let current = "";
+      let currentBytes = 0;
+      const maxFirst = 75;
+      const maxCont = 74;
+      for (const ch of line) {
+        const chBytes = encoder.encode(ch).length;
+        const limit = chunks.length === 0 ? maxFirst : maxCont;
+        if (currentBytes + chBytes > limit && current.length > 0) {
+          chunks.push(current);
+          current = ch;
+          currentBytes = chBytes;
+        } else {
+          current += ch;
+          currentBytes += chBytes;
+        }
+      }
+      if (current) chunks.push(current);
+      return chunks.join("\r\n ");
+    }
+
+    function formatIcsUtcStamp(dateObj) {
+      const p = (n) => String(n).padStart(2, "0");
+      return (
+        dateObj.getUTCFullYear() +
+        p(dateObj.getUTCMonth() + 1) +
+        p(dateObj.getUTCDate()) +
+        "T" +
+        p(dateObj.getUTCHours()) +
+        p(dateObj.getUTCMinutes()) +
+        p(dateObj.getUTCSeconds()) +
+        "Z"
+      );
+    }
+
+    function formatIcsDateOnly(dateObj) {
+      const p = (n) => String(n).padStart(2, "0");
+      return (
+        dateObj.getFullYear() +
+        p(dateObj.getMonth() + 1) +
+        p(dateObj.getDate())
+      );
+    }
+
+    function formatLocalTime12(hour24, minute) {
+      const suffix = hour24 >= 12 ? "PM" : "AM";
+      const h12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+      return `${h12}:${String(minute).padStart(2, "0")} ${suffix}`;
+    }
+
+    function parseTimeComponent(raw, fallbackMeridiem) {
+      const m = String(raw || "").trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([aApP][mM])?$/);
+      if (!m) return null;
+      let h = parseInt(m[1], 10);
+      const min = m[2] ? parseInt(m[2], 10) : 0;
+      const mer = (m[3] || fallbackMeridiem || "").toUpperCase();
+      if (min < 0 || min > 59) return null;
+      if (mer) {
+        if (h < 1 || h > 12) return null;
+        if (mer === "AM" && h === 12) h = 0;
+        if (mer === "PM" && h < 12) h += 12;
+      } else {
+        if (h < 0 || h > 23) return null;
+      }
+      return { hour: h, minute: min };
+    }
+
+    function parseUserTimeRange(timeStr) {
+      const clean = String(timeStr || "").trim();
+      if (!clean) return null;
+      const rangeParts = clean.split(/\s*[-–—]\s*/);
+      if (rangeParts.length === 2) {
+        const endMerMatch = rangeParts[1].match(/([aApP][mM])\s*$/);
+        const startMerMatch = rangeParts[0].match(/([aApP][mM])\s*$/);
+        const startParsed = parseTimeComponent(rangeParts[0], startMerMatch ? "" : (endMerMatch ? endMerMatch[1] : ""));
+        const endParsed = parseTimeComponent(rangeParts[1], "");
+        if (startParsed && endParsed) return { start: startParsed, end: endParsed };
+        if (startParsed) return { start: startParsed, end: null };
+        return null;
+      }
+      const single = parseTimeComponent(clean, "");
+      return single ? { start: single, end: null } : null;
+    }
+
+    function getEventStableUid(ev) {
+      return ev && ev.uid ? String(ev.uid) : `${ev.id}@cadence.app`;
+    }
+
+    function exportCalendarIcs() {
+      const all = loadCalendarData();
+      const dtStamp = formatIcsUtcStamp(new Date());
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//cadence//Calendar//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-CALNAME:Cadence"
+      ];
+      let count = 0;
+      const sortedKeys = Object.keys(all).sort();
+      sortedKeys.forEach(dateKey => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+        const entry = all[dateKey];
+        const events = entry && Array.isArray(entry.events) ? entry.events : [];
+        if (events.length === 0) return;
+        const [y, mo, d] = dateKey.split("-").map(Number);
+        events.forEach(ev => {
+          if (!ev || !ev.title) return;
+          count++;
+          const uid = getEventStableUid(ev);
+          const parsedRange = parseUserTimeRange(ev.time);
+          lines.push("BEGIN:VEVENT");
+          lines.push(`UID:${uid}`);
+          lines.push(`DTSTAMP:${dtStamp}`);
+          if (!parsedRange) {
+            const startD = new Date(y, mo - 1, d);
+            const endD = new Date(y, mo - 1, d + 1);
+            lines.push(`DTSTART;VALUE=DATE:${formatIcsDateOnly(startD)}`);
+            lines.push(`DTEND;VALUE=DATE:${formatIcsDateOnly(endD)}`);
+          } else {
+            const startD = new Date(y, mo - 1, d, parsedRange.start.hour, parsedRange.start.minute, 0);
+            let endD;
+            if (parsedRange.end) {
+              endD = new Date(y, mo - 1, d, parsedRange.end.hour, parsedRange.end.minute, 0);
+              if (endD <= startD) endD = new Date(y, mo - 1, d + 1, parsedRange.end.hour, parsedRange.end.minute, 0);
+            } else {
+              endD = new Date(startD.getTime() + 60 * 60 * 1000);
+            }
+            lines.push(`DTSTART:${formatIcsUtcStamp(startD)}`);
+            lines.push(`DTEND:${formatIcsUtcStamp(endD)}`);
+          }
+          lines.push(`SUMMARY:${escapeIcsText(ev.title)}`);
+          if (ev.description) lines.push(`DESCRIPTION:${escapeIcsText(ev.description)}`);
+          lines.push("END:VEVENT");
+        });
+      });
+      if (count === 0) {
+        showToast("No events to export yet.");
+        return;
+      }
+      lines.push("END:VCALENDAR");
+      const content = lines.map(foldIcsLine).join("\r\n") + "\r\n";
+      const fileName = `cadence-calendar-${toDateKey(new Date())}.ics`;
+      downloadBlob(content, fileName, "text/calendar;charset=utf-8");
+      showToast(`Exported ${count} event${count === 1 ? "" : "s"} to .ics`);
+    }
+
+    function parseIcsLine(rawLine) {
+      let colonIdx = -1;
+      let inQuotes = false;
+      for (let i = 0; i < rawLine.length; i++) {
+        const ch = rawLine[i];
+        if (ch === "\"") inQuotes = !inQuotes;
+        else if (ch === ":" && !inQuotes) {
+          colonIdx = i;
+          break;
+        }
+      }
+      if (colonIdx === -1) return null;
+      const left = rawLine.slice(0, colonIdx);
+      const value = rawLine.slice(colonIdx + 1);
+      const semiParts = [];
+      let buf = "";
+      inQuotes = false;
+      for (let i = 0; i < left.length; i++) {
+        const ch = left[i];
+        if (ch === "\"") inQuotes = !inQuotes;
+        else if (ch === ";" && !inQuotes) {
+          semiParts.push(buf);
+          buf = "";
+          continue;
+        }
+        buf += ch;
+      }
+      semiParts.push(buf);
+      const name = semiParts[0].trim().toUpperCase();
+      const params = {};
+      for (let i = 1; i < semiParts.length; i++) {
+        const eqIdx = semiParts[i].indexOf("=");
+        if (eqIdx === -1) continue;
+        const pKey = semiParts[i].slice(0, eqIdx).trim().toUpperCase();
+        const pVal = semiParts[i].slice(eqIdx + 1).trim().replace(/^"|"$/g, "");
+        params[pKey] = pVal;
+      }
+      return { name, params, value };
+    }
+
+    function zonedDateTimeToLocalDate(y, mo, d, h, min, s, tzid) {
+      if (!tzid) return new Date(y, mo - 1, d, h, min, s);
+      try {
+        const approxUtc = new Date(Date.UTC(y, mo - 1, d, h, min, s));
+        const fmt = new Intl.DateTimeFormat("en-US", {
+          timeZone: tzid,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hourCycle: "h23"
+        });
+        const parts = {};
+        fmt.formatToParts(approxUtc).forEach(pt => {
+          if (pt.type !== "literal") parts[pt.type] = parseInt(pt.value, 10);
+        });
+        const zonedAsUtcMs = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour === 24 ? 0 : parts.hour, parts.minute, parts.second);
+        const offsetMs = zonedAsUtcMs - approxUtc.getTime();
+        return new Date(approxUtc.getTime() - offsetMs);
+      } catch (e) {
+        return new Date(y, mo - 1, d, h, min, s);
+      }
+    }
+
+    function parseIcsDtStart(prop) {
+      if (!prop || !prop.value) return null;
+      const val = prop.value.trim();
+      const isDateOnly = (prop.params.VALUE || "").toUpperCase() === "DATE" || /^\d{8}$/.test(val);
+      if (isDateOnly) {
+        const m = val.match(/^(\d{4})(\d{2})(\d{2})/);
+        if (!m) return null;
+        return { dateKey: `${m[1]}-${m[2]}-${m[3]}`, time: "" };
+      }
+      const m = val.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/i);
+      if (!m) return null;
+      const y = parseInt(m[1], 10);
+      const mo = parseInt(m[2], 10);
+      const d = parseInt(m[3], 10);
+      const h = parseInt(m[4], 10);
+      const min = parseInt(m[5], 10);
+      const s = m[6] ? parseInt(m[6], 10) : 0;
+      let localDate;
+      if (m[7]) {
+        localDate = new Date(Date.UTC(y, mo - 1, d, h, min, s));
+      } else if (prop.params.TZID) {
+        localDate = zonedDateTimeToLocalDate(y, mo, d, h, min, s, prop.params.TZID);
+      } else {
+        localDate = new Date(y, mo - 1, d, h, min, s);
+      }
+      if (isNaN(localDate.getTime())) return null;
+      return {
+        dateKey: toDateKey(localDate),
+        time: formatLocalTime12(localDate.getHours(), localDate.getMinutes())
+      };
+    }
+
+    function importCalendarIcs(rawText) {
+      if (typeof rawText !== "string" || !rawText.trim()) {
+        showToast("Invalid .ics file: file is empty.");
+        return;
+      }
+      const unfolded = rawText.replace(/^\uFEFF/, "").replace(/\r?\n[ \t]/g, "");
+      if (!/BEGIN:VCALENDAR/i.test(unfolded) || !/END:VCALENDAR/i.test(unfolded)) {
+        showToast("Invalid .ics file: not a valid calendar format.");
+        return;
+      }
+      const rawLines = unfolded.split(/\r?\n/);
+      const vevents = [];
+      let current = null;
+      for (const rawLine of rawLines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+        if (line.toUpperCase() === "BEGIN:VEVENT") {
+          current = [];
+          continue;
+        }
+        if (line.toUpperCase() === "END:VEVENT") {
+          if (current) vevents.push(current);
+          current = null;
+          continue;
+        }
+        if (current) {
+          const parsed = parseIcsLine(line);
+          if (parsed) current.push(parsed);
+        }
+      }
+      if (vevents.length === 0) {
+        showToast("No events found in this .ics file.");
+        return;
+      }
+
+      const all = loadCalendarData();
+      const existingUids = new Set();
+      Object.values(all).forEach(entry => {
+        if (!entry || !Array.isArray(entry.events)) return;
+        entry.events.forEach(ev => {
+          if (!ev) return;
+          existingUids.add(getEventStableUid(ev));
+          if (ev.id) existingUids.add(String(ev.id));
+        });
+      });
+
+      const accentColor = getComputedStyle(document.documentElement).getPropertyValue("--level-end").trim() || "#a855f7";
+      let added = 0;
+      let skipped = 0;
+      let recurring = 0;
+
+      vevents.forEach(props => {
+        const getProp = (name) => props.find(p => p.name === name);
+        const dtStartProp = getProp("DTSTART");
+        const parsedStart = parseIcsDtStart(dtStartProp);
+        if (!parsedStart) {
+          skipped++;
+          return;
+        }
+        const uidProp = getProp("UID");
+        const uid = uidProp ? unescapeIcsText(uidProp.value).trim() : "";
+        if (uid && existingUids.has(uid)) {
+          skipped++;
+          return;
+        }
+        const summaryProp = getProp("SUMMARY");
+        const rawTitle = summaryProp ? unescapeIcsText(summaryProp.value) : "Untitled Event";
+        const title = rawTitle.replace(/[\x00-\x1F\x7F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Untitled Event";
+        const descProp = getProp("DESCRIPTION");
+        const description = descProp ? unescapeIcsText(descProp.value).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").trim() : "";
+        const hasRrule = Boolean(getProp("RRULE"));
+        if (hasRrule) recurring++;
+
+        const newId = "ev_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+        const finalUid = uid || `${newId}@cadence.app`;
+        existingUids.add(finalUid);
+
+        const targetEntry = all[parsedStart.dateKey] || { color: "", note: "", events: [] };
+        if (!Array.isArray(targetEntry.events)) targetEntry.events = [];
+        const newEvent = {
+          id: newId,
+          uid: finalUid,
+          title,
+          time: parsedStart.time,
+          color: accentColor
+        };
+        if (description) newEvent.description = description;
+        targetEntry.events.push(newEvent);
+        all[parsedStart.dateKey] = targetEntry;
+        added++;
+      });
+
+      if (added > 0) {
+        saveCalendarData(all);
+        syncPrefsToCloud();
+        renderCalendar();
+        if (calEditorDateKey) renderCalEditorEvents();
+      }
+      let msg = `Imported ${added} event${added === 1 ? "" : "s"}, skipped ${skipped}`;
+      if (recurring > 0) {
+        msg += ` (${recurring} recurring: first date only)`;
+      }
+      showToast(msg);
     }
 
     const ADDITIONAL_GOALS_KEY = "cadence_additional_goals_v1";
@@ -5341,7 +6455,33 @@
       document.getElementById("today-done-sub").textContent =
         `${dayStats.doneScheduledCount} completed ${selectedDate === toDateKey(new Date()) ? "today" : "this day"}`;
       const smartMsgEl = document.getElementById("today-smart-msg");
-      if (smartMsgEl) smartMsgEl.textContent = getSmartMessage(dayStats, streaks, rest);
+      const smartMsgText = getSmartMessage(dayStats, streaks, rest);
+      if (smartMsgEl) {
+        if (smartMsgText) {
+          smartMsgEl.textContent = smartMsgText;
+          smartMsgEl.classList.remove("hidden");
+        } else {
+          smartMsgEl.textContent = "";
+          smartMsgEl.classList.add("hidden");
+        }
+      }
+      const calRemBtn = document.getElementById("today-cal-reminder");
+      const calRem = getCalendarReminder(selectedDate);
+      if (calRemBtn) {
+        if (calRem) {
+          calRemBtn.textContent = calRem.text;
+          calRemBtn.dataset.targetDate = calRem.targetDate;
+          if (calRem.color) {
+            calRemBtn.style.borderColor = `color-mix(in srgb, ${calRem.color} 55%, transparent)`;
+          } else {
+            calRemBtn.style.borderColor = "";
+          }
+          calRemBtn.classList.remove("hidden");
+        } else {
+          calRemBtn.classList.add("hidden");
+          calRemBtn.textContent = "";
+        }
+      }
 
       document.getElementById("stat-streak").textContent = streaks.justCompletedCycle ? `60d 🏆` : `${streaks.current}d`;
       updateStreakFlame("today-streak-flame", streaks.justCompletedCycle ? 60 : streaks.current);
@@ -6448,6 +7588,7 @@
       renderYearAndSidebar();
       renderToday();
       renderProgress();
+      renderCalendar();
       renderGoals();
       renderSettings();
       if (window.lucide && typeof window.lucide.createIcons === "function") {
@@ -6460,7 +7601,8 @@
       const changed = tab !== activeTab;
       activeTab = tab;
       if (changed && tab === "progress") shouldAnimateHeatmapWave = true;
-      ["today", "progress", "goals", "settings"].forEach(name => {
+      if (changed && tab === "calendar") shouldAnimateCalendar = true;
+      ["today", "progress", "calendar", "goals", "settings"].forEach(name => {
         const viewEl = document.getElementById(`view-${name}`);
         viewEl.classList.toggle("hidden", name !== tab);
         if (name === tab && changed && !isMotionDisabled()) {
@@ -6505,7 +7647,9 @@
         streakMinGoals: getStreakMinGoals(),
         restDays: loadRestDays(),
         moodLogs: loadMoodLogs(),
-        dailyNotes: loadDailyNotes()
+        dailyNotes: loadDailyNotes(),
+        calendarEvents: loadCalendarData(),
+        calendarStrikePast: isCalStrikePastEnabled()
       };
       downloadBlob(JSON.stringify(payload, null, 2), `cadence-backup-${toDateKey(new Date())}.json`, "application/json");
       showToast("Exported full JSON backup");
@@ -6978,6 +8122,46 @@
       });
       document.getElementById("btn-quick-add-goal").addEventListener("click", () => openGoalModal());
 
+      // Desktop Escape key closes open modals & dropdowns
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        const closeIfOpen = (id, fn) => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains("hidden")) {
+            fn();
+            return true;
+          }
+          return false;
+        };
+        if (closeIfOpen("cal-editor-modal", closeCalEditor)) return;
+        if (closeIfOpen("day-detail-modal", closeDayDetailModal)) return;
+        if (closeIfOpen("saved-quotes-modal", () => document.getElementById("saved-quotes-modal").classList.add("hidden"))) return;
+        if (closeIfOpen("date-picker-modal", closeDatePickerModal)) return;
+        if (closeIfOpen("goal-modal", closeGoalModal)) return;
+        if (closeIfOpen("confirm-modal", closeConfirm)) return;
+        const vm = document.getElementById("verse-menu-dropdown");
+        if (vm && !vm.classList.contains("hidden")) vm.classList.add("hidden");
+      });
+
+      // Keep multiple open browser tabs automatically in sync
+      window.addEventListener("storage", (e) => {
+        if (!e || !e.key) return;
+        const watched = [
+          STORAGE_KEY, WATER_TARGET_KEY, WATER_LOGS_KEY, SAVED_VERSES_KEY,
+          STREAK_MIN_GOALS_KEY, REST_DAYS_KEY, MOOD_LOGS_KEY, DAILY_NOTES_KEY,
+          ADDITIONAL_GOALS_KEY, CALENDAR_EVENTS_KEY, CALENDAR_STRIKE_PAST_KEY, THEME_KEY
+        ];
+        if (watched.includes(e.key)) {
+          if (e.key === STORAGE_KEY) {
+            const latest = loadLocal();
+            if (latest) state = { goals: latest.goals || [], logs: latest.logs || {} };
+          } else if (e.key === THEME_KEY) {
+            loadThemePrefs();
+          }
+          renderAll();
+        }
+      });
+
       // Global Undo shortcut (Ctrl+Z / Cmd+Z) when not typing in a field
       document.addEventListener("keydown", (e) => {
         if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
@@ -7011,6 +8195,144 @@
         syncStatusState = "offline";
         updateSyncStatusUI();
       });
+
+      const calRemBtnEl = document.getElementById("today-cal-reminder");
+      if (calRemBtnEl) {
+        calRemBtnEl.addEventListener("click", () => {
+          const target = calRemBtnEl.dataset.targetDate || selectedDate;
+          const dt = parseDateKey(target);
+          calPageMonth = new Date(dt.getFullYear(), dt.getMonth(), 1);
+          switchTab("calendar");
+          openCalEditor(target);
+        });
+      }
+
+      // Calendar screen & editor modal
+      document.getElementById("btn-cal-page-prev").addEventListener("click", () => {
+        shouldAnimateCalendar = true;
+        calPageMonth = new Date(calPageMonth.getFullYear(), calPageMonth.getMonth() - 1, 1);
+        renderCalendar();
+      });
+      document.getElementById("btn-cal-page-next").addEventListener("click", () => {
+        shouldAnimateCalendar = true;
+        calPageMonth = new Date(calPageMonth.getFullYear(), calPageMonth.getMonth() + 1, 1);
+        renderCalendar();
+      });
+      document.getElementById("btn-cal-page-today").addEventListener("click", () => {
+        shouldAnimateCalendar = true;
+        const now = new Date();
+        calPageMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        renderCalendar();
+      });
+      document.getElementById("btn-toggle-cal-strike").addEventListener("click", () => {
+        shouldAnimateCalendar = true;
+        setCalStrikePastEnabled(!isCalStrikePastEnabled());
+      });
+      document.getElementById("btn-cal-new-event").addEventListener("click", () => {
+        openCalEditor(toDateKey(new Date()));
+      });
+      document.getElementById("btn-close-cal-editor").addEventListener("click", closeCalEditor);
+      document.getElementById("cal-editor-modal").addEventListener("click", (e) => {
+        if (e.target.id === "cal-editor-modal") closeCalEditor();
+      });
+      document.querySelectorAll("#cal-editor-modal .cal-swatch[data-color]").forEach(sw => {
+        sw.addEventListener("click", () => {
+          if (!calEditorDateKey) return;
+          const all = loadCalendarData();
+          const cur = all[calEditorDateKey] || { color: "", note: "", events: [] };
+          cur.color = sw.dataset.color;
+          all[calEditorDateKey] = cur;
+          saveCalendarData(all);
+          syncPrefsToCloud();
+          document.querySelectorAll("#cal-editor-modal .cal-swatch[data-color]").forEach(x => x.classList.toggle("active", x === sw));
+          const picker = document.getElementById("cal-custom-color-input");
+          if (picker) picker.value = sw.dataset.color;
+          renderCalendar();
+        });
+      });
+      document.getElementById("cal-custom-color-input").addEventListener("input", (e) => {
+        if (!calEditorDateKey) return;
+        const all = loadCalendarData();
+        const cur = all[calEditorDateKey] || { color: "", note: "", events: [] };
+        cur.color = e.target.value;
+        all[calEditorDateKey] = cur;
+        saveCalendarData(all);
+        syncPrefsToCloud();
+        document.querySelectorAll("#cal-editor-modal .cal-swatch[data-color]").forEach(x => x.classList.remove("active"));
+        renderCalendar();
+      });
+      document.getElementById("btn-cal-clear-color").addEventListener("click", () => {
+        if (!calEditorDateKey) return;
+        const all = loadCalendarData();
+        const cur = all[calEditorDateKey] || { color: "", note: "", events: [] };
+        cur.color = "";
+        if (!cur.color && !(cur.note && cur.note.trim()) && (!cur.events || cur.events.length === 0)) delete all[calEditorDateKey];
+        else all[calEditorDateKey] = cur;
+        saveCalendarData(all);
+        syncPrefsToCloud();
+        document.querySelectorAll("#cal-editor-modal .cal-swatch[data-color]").forEach(x => x.classList.remove("active"));
+        renderCalendar();
+      });
+      document.getElementById("btn-cal-save-day").addEventListener("click", () => {
+        if (calEditorDateKey) {
+          const all = loadCalendarData();
+          const cur = all[calEditorDateKey] || { color: "", note: "", events: [] };
+          cur.note = document.getElementById("cal-day-note-input").value.trim();
+          if (!cur.color && !cur.note && (!cur.events || cur.events.length === 0)) delete all[calEditorDateKey];
+          else all[calEditorDateKey] = cur;
+          saveCalendarData(all);
+          syncPrefsToCloud();
+          renderCalendar();
+        }
+        closeCalEditor();
+      });
+      document.getElementById("cal-add-event-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!calEditorDateKey) return;
+        const title = document.getElementById("cal-event-title-input").value.trim();
+        if (!title) return;
+        const time = document.getElementById("cal-event-time-input").value.trim();
+        const color = document.getElementById("cal-event-color-input").value || "#f472b6";
+        const all = loadCalendarData();
+        const cur = all[calEditorDateKey] || { color: "", note: "", events: [] };
+        if (!Array.isArray(cur.events)) cur.events = [];
+        cur.events.push({ id: "ev_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title, time, color });
+        all[calEditorDateKey] = cur;
+        saveCalendarData(all);
+        syncPrefsToCloud();
+        document.getElementById("cal-event-title-input").value = "";
+        document.getElementById("cal-event-time-input").value = "";
+        renderCalEditorEvents();
+        renderCalendar();
+      });
+
+      // Calendar .ics Import / Export listeners
+      const btnExportIcs = document.getElementById("btn-cal-export-ics");
+      const btnImportIcs = document.getElementById("btn-cal-import-ics");
+      const inputImportIcs = document.getElementById("input-import-ics");
+      if (btnExportIcs) {
+        btnExportIcs.addEventListener("click", () => exportCalendarIcs());
+      }
+      if (btnImportIcs && inputImportIcs) {
+        btnImportIcs.addEventListener("click", () => inputImportIcs.click());
+        inputImportIcs.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              importCalendarIcs(String(reader.result || ""));
+            } catch (err) {
+              showToast("Invalid .ics file: could not read events.");
+            }
+          };
+          reader.onerror = () => {
+            showToast("Could not read the selected file.");
+          };
+          reader.readAsText(file);
+          inputImportIcs.value = "";
+        });
+      }
 
       // Additional goals (untracked daily tasks)
       const agForm = document.getElementById("additional-goal-form");
@@ -7238,13 +8560,126 @@
 
       // Reset / Clear
       document.getElementById("btn-restore-demo").addEventListener("click", () => {
-        openConfirm("Load demo data?", "This replaces your current local data with starter goals and 45 days of history (including last month).", async () => {
-          state = buildDemoData();
-          saveLocal();
-          renderAll();
-          if (fb.user) await uploadAllStateToCloud(state);
-          showToast("Demo data loaded");
-        }, "Load demo");
+        openConfirm(
+          "Load demo data?",
+          "This loads sample goals, 45 days of history, water logs, saved quotes, rest days, moods, notes, additional goals, and Calendar events.",
+          async () => {
+            state = buildDemoData();
+            saveLocal();
+
+            const todayKey = toDateKey(new Date());
+            const demoWaterLogs = {};
+            const pattern = [7, 8, 6, 9, 8, 10, 7, 5, 8, 9, 7, 8, 6, 8, 9, 7, 10, 8, 6, 7, 9, 8, 7, 6, 8, 9, 10, 7, 8, 5];
+            for (let i = 0; i < 30; i++) {
+              demoWaterLogs[addDays(todayKey, -i)] = pattern[i % pattern.length];
+            }
+            try {
+              localStorage.setItem(WATER_TARGET_KEY, "8");
+              localStorage.setItem(WATER_LOGS_KEY, JSON.stringify(demoWaterLogs));
+              localStorage.setItem(STREAK_MIN_GOALS_KEY, "3");
+            } catch (e) {}
+
+            // Sample saved quotes from the offline library
+            const sampleQuotes = BIBLE_VERSES.slice(0, 4).map((q, idx) => ({
+              ref: q.ref,
+              text: q.text,
+              savedAt: addDays(todayKey, -idx * 3)
+            }));
+            saveSavedVerses(sampleQuotes);
+
+            // Sample rest days (so snowflake badge & streak protection show clearly)
+            const demoRestDays = {};
+            demoRestDays[addDays(todayKey, -5)] = true;
+            demoRestDays[addDays(todayKey, -14)] = true;
+            saveRestDays(demoRestDays);
+
+            // Sample moods & daily notes
+            const moodSeq = ["great", "good", "good", "okay", "great", "good", "low", "good", "great", "okay", "good", "great", "good", "good"];
+            const noteSamples = [
+              "Strong focus session this morning — feeling energized.",
+              "Kept the streak alive even on a busy afternoon.",
+              "Short walk outside really helped reset my head.",
+              "Energy dipped midday, took it slow and hydrated.",
+              "Hit every habit early and had a relaxing evening.",
+              "Good momentum overall. Tomorrow I'll start with reading.",
+              "Long day — proud I still checked off my essentials.",
+              "Slept well and got through the hardest task first."
+            ];
+            const demoMoods = {};
+            const demoNotes = {};
+            for (let i = 0; i < 14; i++) {
+              const dk = addDays(todayKey, -i);
+              demoMoods[dk] = moodSeq[i % moodSeq.length];
+              if (i < noteSamples.length) demoNotes[dk] = noteSamples[i];
+            }
+            saveMoodLogs(demoMoods);
+            saveDailyNotes(demoNotes);
+
+            // Sample untracked Additional goals for today
+            const demoAdditional = {};
+            demoAdditional[todayKey] = [
+              { id: "ag_demo_1", text: "Reply to Alex's message", done: true },
+              { id: "ag_demo_2", text: "Pick up groceries on the way home", done: false },
+              { id: "ag_demo_3", text: "Charge earbuds before bed", done: false }
+            ];
+            saveAdditionalGoalsMap(demoAdditional);
+
+            // Sample Calendar events, notes & custom colored days
+            const demoCal = {};
+            demoCal[todayKey] = {
+              color: "#f9a8d4",
+              note: "Stay consistent and hydrate early!",
+              events: [
+                { id: "ev_demo_today_1", title: "Evening Workout", time: "6:30 PM", color: "#38bdf8" },
+                { id: "ev_demo_today_2", title: "Weekly Planning", time: "9:00 PM", color: "#a855f7" }
+              ]
+            };
+            demoCal[addDays(todayKey, 1)] = {
+              color: "#6366f1",
+              note: "Review top 3 priorities before noon.",
+              events: [
+                { id: "ev_demo_tmr_1", title: "Coffee Catch-up", time: "10:30 AM", color: "#fbbf24" }
+              ]
+            };
+            demoCal[addDays(todayKey, 3)] = {
+              color: "",
+              note: "",
+              events: [
+                { id: "ev_demo_3", title: "Movie Night", time: "8:00 PM", color: "#f472b6" }
+              ]
+            };
+            demoCal[addDays(todayKey, 6)] = {
+              color: "#34d399",
+              note: "Outdoor hike day",
+              events: [
+                { id: "ev_demo_6", title: "Morning Trail Walk", time: "7:00 AM", color: "#10b981" }
+              ]
+            };
+            demoCal[addDays(todayKey, -2)] = {
+              color: "#fbbf24",
+              note: "Finished book chapter 4",
+              events: [
+                { id: "ev_demo_m2", title: "Project Milestone", time: "5:00 PM", color: "#f59e0b" }
+              ]
+            };
+            demoCal[addDays(todayKey, -7)] = {
+              color: "#38bdf8",
+              note: "Great reset weekend",
+              events: []
+            };
+            saveCalendarData(demoCal);
+
+            // Reset Calendar view to current month so demo events show right away
+            const now = new Date();
+            calPageMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            selectedDate = todayKey;
+
+            renderAll();
+            if (fb.user) await uploadAllStateToCloud(state);
+            showToast("Full demo data loaded across all features!");
+          },
+          "Load demo"
+        );
       });
       document.getElementById("btn-clear-all").addEventListener("click", () => {
         openConfirm(
@@ -7263,6 +8698,8 @@
               localStorage.removeItem(DAILY_NOTES_KEY);
               localStorage.removeItem(REST_DAYS_KEY);
               localStorage.removeItem(SAVED_VERSES_KEY);
+              localStorage.removeItem(CALENDAR_EVENTS_KEY);
+              localStorage.removeItem(CALENDAR_STRIKE_PAST_KEY);
             } catch (e) {}
             saveLocal();
             if (fb.user && fb.db && fb.mods) {
